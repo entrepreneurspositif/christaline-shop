@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getAllTickets } from '@/lib/storage';
+import { requireAdminSession } from '@/lib/security';
 
 export async function GET() {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const tickets = await getAllTickets();
 
     const total = tickets.length;

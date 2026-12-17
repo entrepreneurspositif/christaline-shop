@@ -4,6 +4,7 @@ import { getAllTickets, getTicketById, updateTicket, createDefaultTimeline } fro
 import { getAllGroupBuys } from '@/lib/groupBuyStorage';
 import { sendTelegramMessage } from '@/lib/telegram';
 import { STATUS_MAP, QuoteStatus } from '@/lib/types';
+import { escapeHtml } from '@/lib/security';
 
 function formatCFA(amount: number): string {
   return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
@@ -104,11 +105,11 @@ export async function POST(request: Request) {
       tickets.forEach((t, i) => {
         const statusLabel = STATUS_MAP[t.quote.status]?.label || t.quote.status;
         const total = t.quote.grandTotalCFA > 0 ? formatCFA(t.quote.grandTotalCFA) : 'Devis en attente';
-        msg += `<b>${i + 1}. #${t.id}</b> — ${t.client.name}\n`
-          + `   📞 ${t.client.phone} • 📍 ${t.client.city}\n`
-          + `   🏷️ Statut : <b>${statusLabel}</b>\n`
+        msg += `<b>${i + 1}. #${escapeHtml(t.id)}</b> — ${escapeHtml(t.client.name)}\n`
+          + `   📞 ${escapeHtml(t.client.phone)} • 📍 ${escapeHtml(t.client.city)}\n`
+          + `   🏷️ Statut : <b>${escapeHtml(statusLabel)}</b>\n`
           + `   💰 Montant : <b>${total}</b>\n`
-          + `   👉 <i>/ticket ${t.id}</i>\n\n`;
+          + `   👉 <i>/ticket ${escapeHtml(t.id)}</i>\n\n`;
       });
 
       await sendTelegramMessage(msg, { chatIdOverride: chatId });
@@ -136,16 +137,16 @@ export async function POST(request: Request) {
 
       const itemsText = ticket.items.map((it, idx) => {
         const price = it.totalItemCFA ? ` - <b>${formatCFA(it.totalItemCFA)}</b>` : '';
-        return `  ${idx + 1}. [${it.platform.toUpperCase()}] ${it.name} (x${it.quantity})${price}`;
+        return `  ${idx + 1}. [${escapeHtml(it.platform.toUpperCase())}] ${escapeHtml(it.name)} (x${it.quantity})${price}`;
       }).join('\n');
 
-      const msg = `🎫 <b>DÉTAILS DU TICKET #${ticket.id}</b>\n\n`
-        + `👤 <b>Client :</b> ${ticket.client.name}\n`
-        + `📞 <b>Téléphone :</b> ${ticket.client.phone}\n`
-        + `💬 <b>WhatsApp :</b> ${ticket.client.whatsapp}\n`
-        + `📍 <b>Ville :</b> ${ticket.client.city} (Bénin)\n`
+      const msg = `🎫 <b>DÉTAILS DU TICKET #${escapeHtml(ticket.id)}</b>\n\n`
+        + `👤 <b>Client :</b> ${escapeHtml(ticket.client.name)}\n`
+        + `📞 <b>Téléphone :</b> ${escapeHtml(ticket.client.phone)}\n`
+        + `💬 <b>WhatsApp :</b> ${escapeHtml(ticket.client.whatsapp)}\n`
+        + `📍 <b>Ville :</b> ${escapeHtml(ticket.client.city)} (Bénin)\n`
         + `📦 <b>Mode :</b> ${modeLabel}\n`
-        + `🏷️ <b>Statut actuel :</b> <b>${statusLabel}</b>\n\n`
+        + `🏷️ <b>Statut actuel :</b> <b>${escapeHtml(statusLabel)}</b>\n\n`
         + `🛒 <b>Articles (${ticket.items.length}) :</b>\n${itemsText}\n\n`
         + `💰 <b>Devis Total :</b> <b>${formatCFA(ticket.quote.grandTotalCFA)}</b>\n`
         + `💵 <b>Acompte réglé :</b> <b>${formatCFA(ticket.quote.depositPaidCFA)} / ${formatCFA(ticket.quote.depositRequiredCFA)}</b>\n\n`
@@ -178,8 +179,8 @@ export async function POST(request: Request) {
       groupBuys.forEach((g, i) => {
         const pct = g.minQuantity > 0 ? Math.round((g.currentQuantity / g.minQuantity) * 100) : 100;
         const statusBadge = g.status === 'open' ? '🟢 En cours' : (g.status === 'goal_reached' ? '🎉 Objectif Atteint' : '⚪ Clôturée');
-        msg += `<b>${i + 1}. ${g.title}</b>\n`
-          + `   🏷️ ${statusBadge} • 📅 Date commande : <b>${g.orderDate}</b>\n`
+        msg += `<b>${i + 1}. ${escapeHtml(g.title)}</b>\n`
+          + `   🏷️ ${statusBadge} • 📅 Date commande : <b>${escapeHtml(g.orderDate)}</b>\n`
           + `   💰 Prix : <b>${formatCFA(g.priceCFA)}</b>\n`
           + `   📊 Réservations : <b>${g.currentQuantity} / ${g.minQuantity}</b> (${pct}%)\n`
           + `   👥 Participants : <b>${g.participants.length} clients</b>\n\n`;
@@ -239,7 +240,7 @@ export async function POST(request: Request) {
 
       const mappedStatus = statusAliases[rawStatus];
       if (!mappedStatus) {
-        await sendTelegramMessage(`⚠️ Statut inconnu « ${rawStatus} ». Tapez <code>/status</code> pour voir la liste des statuts valides.`, { chatIdOverride: chatId });
+        await sendTelegramMessage(`⚠️ Statut inconnu « ${escapeHtml(rawStatus)} ». Tapez <code>/status</code> pour voir la liste des statuts valides.`, { chatIdOverride: chatId });
         return NextResponse.json({ ok: true });
       }
 
@@ -260,9 +261,9 @@ export async function POST(request: Request) {
       const newLabel = STATUS_MAP[mappedStatus]?.label || mappedStatus;
       const prevLabel = STATUS_MAP[previousStatus]?.label || previousStatus;
 
-      const successMsg = `✅ <b>STATUT DU TICKET #${ticket.id} MIS À JOUR !</b>\n\n`
-        + `👤 Client : <b>${ticket.client.name}</b>\n`
-        + `🔄 Statut : <s>${prevLabel}</s> ➡️ <b>${newLabel}</b>\n\n`
+      const successMsg = `✅ <b>STATUT DU TICKET #${escapeHtml(ticket.id)} MIS À JOUR !</b>\n\n`
+        + `👤 Client : <b>${escapeHtml(ticket.client.name)}</b>\n`
+        + `🔄 Statut : <s>${escapeHtml(prevLabel)}</s> ➡️ <b>${escapeHtml(newLabel)}</b>\n\n`
         + `🌐 <i>Le client peut voir l'actualisation immédiate sur son ticket en ligne.</i>`;
 
       await sendTelegramMessage(successMsg, { chatIdOverride: chatId });

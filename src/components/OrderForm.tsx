@@ -133,14 +133,24 @@ export default function OrderForm() {
       setErrorMsg('Veuillez renseigner votre nom complet.');
       return;
     }
-    if (!phone.trim()) {
-      setErrorMsg('Veuillez renseigner votre numéro de téléphone.');
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!phone.trim() || phoneDigits.length < 8 || phoneDigits.length > 15) {
+      setErrorMsg('Veuillez renseigner un numéro de téléphone valide (8 à 15 chiffres).');
       return;
     }
 
-    const invalidItem = items.findIndex(it => !it.url.trim());
+    const invalidItem = items.findIndex(it => {
+      const trimmed = it.url.trim();
+      if (!trimmed) return true;
+      try {
+        const u = new URL(trimmed);
+        return u.protocol !== 'http:' && u.protocol !== 'https:';
+      } catch {
+        return true;
+      }
+    });
     if (invalidItem !== -1) {
-      setErrorMsg(`Veuillez renseigner le lien du produit pour l'article #${invalidItem + 1}.`);
+      setErrorMsg(`Veuillez renseigner un lien HTTP/HTTPS valide (https://...) pour l'article #${invalidItem + 1}.`);
       return;
     }
 
@@ -586,7 +596,7 @@ export default function OrderForm() {
                   />
                   {item.url && (
                     <a
-                      href={item.url}
+                      href={/^https?:\/\//i.test(item.url) ? item.url : '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="absolute right-3 top-3.5 text-stone-400 hover:text-rose-600"

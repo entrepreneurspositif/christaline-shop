@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readSubscriptionDataAsync } from '@/lib/subscriptionServer';
 import { testFeexPayConnection } from '@/lib/feexpayServer';
+import { safeCompare } from '@/lib/security';
 
 export async function POST(request: Request) {
   try {
@@ -9,7 +10,7 @@ export async function POST(request: Request) {
 
     const data = await readSubscriptionDataAsync();
 
-    if (masterPassword !== data.superAdminPassword) {
+    if (typeof masterPassword !== 'string' || !safeCompare(masterPassword, data.superAdminPassword)) {
       return NextResponse.json({ success: false, error: 'Non autorisé' }, { status: 401 });
     }
 

@@ -333,7 +333,7 @@ export default function TicketTrackingView({ ticket }: Props) {
                         </span>
 
                         <a
-                          href={item.url}
+                          href={/^https?:\/\//i.test(item.url || '') ? item.url : '#'}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition-colors"
@@ -492,7 +492,7 @@ export default function TicketTrackingView({ ticket }: Props) {
                   <span className="text-stone-400 uppercase font-bold">N° Suivi Fret International ({ticket.tracking.carrierName || 'Cargo'})</span>
                   <div className="font-mono font-bold text-rose-700 text-sm flex items-center justify-between">
                     <span>{ticket.tracking.carrierTrackingNumber}</span>
-                    {ticket.tracking.carrierTrackingUrl && (
+                    {ticket.tracking.carrierTrackingUrl && /^https?:\/\//i.test(ticket.tracking.carrierTrackingUrl) && (
                       <a 
                         href={ticket.tracking.carrierTrackingUrl} 
                         target="_blank" 

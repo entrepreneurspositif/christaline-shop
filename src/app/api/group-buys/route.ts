@@ -1,10 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAllGroupBuys, createGroupBuy } from '@/lib/groupBuyStorage';
+import {
+  getVerifiedSession,
+  requireAdminSession,
+  sanitizeString,
+  sanitizeSafeUrl,
+  sanitizePositiveNumber
+} from '@/lib/security';
+import { GroupBuyItem } from '@/lib/types';
+
+function redactGroupBuyParticipants(item: GroupBuyItem): GroupBuyItem {
+  return {
+    ...item,
+    participants: (item.participants || []).map((p) => ({
+      id: p.id,
+      clientName: 'Client vérifié',
+      whatsapp: '',
+      city: '',
+      quantity: p.quantity,
+      variant: p.variant,
+      reservedAt: p.reservedAt,
+      ticketId: '',
+      depositPaid: p.depositPaid
+    }))
+  };
+}
 
 export async function GET(req: NextRequest) {
   try {
     const items = await getAllGroupBuys();
-    return NextResponse.json({ success: true, count: items.length, groupBuys: items });
+    const session = await getVerifiedSession();
+    const safeItems = session ? items : items.map(redactGroupBuyParticipants);
+    return NextResponse.json({ success: true, count: safeItems.length, groupBuys: safeItems });
   } catch (error: any) {
     console.error('Erreur API GET /api/group-buys:', error);
     return NextResponse.json(
@@ -16,30 +43,42 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const body = await req.json();
 
-    if (!body.title || !body.priceCFA || !body.minQuantity || !body.orderDate) {
+    const title = sanitizeString(body?.title, 180);
+    const priceCFA = sanitizePositiveNumber(body?.priceCFA, 0, 50_000_000);
+    const minQuantity = Math.floor(sanitizePositiveNumber(body?.minQuantity, 0, 10000));
+    const orderDate = sanitizeString(body?.orderDate, 40);
+
+    if (!title || priceCFA <= 0 || minQuantity <= 0 || !orderDate) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Les champs Titre, Prix FCFA, Quantité minimum et Date de commande sont obligatoires.'
+          error: 'Les champs Titre, Prix FCFA (> 0), Quantité minimum (> 0) et Date de commande sont obligatoires.'
         },
         { status: 400 }
       );
     }
 
     const newItem = await createGroupBuy({
-      title: body.title,
-      description: body.description || '',
-      imageUrl: body.imageUrl || '',
-      priceCFA: Number(body.priceCFA),
-      originalPriceCFA: body.originalPriceCFA ? Number(body.originalPriceCFA) : undefined,
-      minQuantity: Number(body.minQuantity),
-      orderDate: body.orderDate,
-      shippingMode: body.shippingMode === 'sea' ? 'sea' : 'air',
-      platform: body.platform || 'shein',
-      variants: Array.isArray(body.variants) ? body.variants : (body.variants ? body.variants.split(',').map((v: string) => v.trim()).filter(Boolean) : []),
-      status: body.status || 'open'
+      title,
+      description: sanitizeString(body?.description, 1500),
+      imageUrl: sanitizeSafeUrl(body?.imageUrl, true),
+      priceCFA,
+      originalPriceCFA: body?.originalPriceCFA ? sanitizePositiveNumber(body.originalPriceCFA, 0, 50_000_000) : undefined,
+      minQuantity,
+      orderDate,
+      shippingMode: body?.shippingMode === 'sea' ? 'sea' : 'air',
+      platform: sanitizeString(body?.platform || 'shein', 40).toLowerCase() || 'shein',
+      variants: Array.isArray(body?.variants)
+        ? body.variants.map((v: unknown) => sanitizeString(v, 100)).filter(Boolean).slice(0, 30)
+        : (typeof body?.variants === 'string'
+            ? body.variants.split(',').map((v: string) => sanitizeString(v, 100)).filter(Boolean).slice(0, 30)
+            : []),
+      status: ['open', 'goal_reached', 'ordered', 'closed'].includes(body?.status) ? body.status : 'open'
     });
 
     return NextResponse.json({ success: true, groupBuy: newItem }, { status: 201 });

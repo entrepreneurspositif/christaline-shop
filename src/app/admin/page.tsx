@@ -269,8 +269,16 @@ export default function AdminPage() {
           return;
         }
 
-        // Si l'abonnement est actif ou si Super Admin, restaurer la session authentifiée
+        // Si l'abonnement est actif ou si Super Admin, vérifier la session serveur (cookie HttpOnly)
         if (isAuth || isSuperAdminFlag) {
+          const sessionRes = await fetch('/api/auth/session');
+          const sessionData = await sessionRes.json().catch(() => ({ authenticated: false }));
+          if (!sessionData.authenticated) {
+            setIsAuthenticated(false);
+            setClientAuth('none');
+            setCheckingAuth(false);
+            return;
+          }
           setIsAuthenticated(true);
           fetchTickets();
           fetchSettings();
@@ -886,7 +894,10 @@ export default function AdminPage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
     setIsAuthenticated(false);
     setClientAuth('none');
   };
@@ -923,6 +934,10 @@ export default function AdminPage() {
     setLoading(true);
     try {
       const res = await fetch('/api/tickets');
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setTickets(data.tickets);
@@ -5220,7 +5235,7 @@ export default function AdminPage() {
                       </div>
 
                       <a
-                        href={item.url}
+                        href={/^https?:\/\//i.test(item.url || '') ? item.url : '#'}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-700 bg-white px-2.5 py-1 rounded-lg border border-rose-200"

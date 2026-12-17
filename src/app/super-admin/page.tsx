@@ -223,7 +223,10 @@ export default function SuperAdminPage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
     sessionStorage.removeItem('cs_super_admin_pass');
     setClientAuth('none');
     setIsAuthenticated(false);

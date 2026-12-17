@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { testTelegramConnection } from '@/lib/telegram';
+import { requireAdminSession } from '@/lib/security';
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const body = await request.json();
     const { botToken, chatId } = body;
 

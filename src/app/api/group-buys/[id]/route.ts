@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getGroupBuyById, updateGroupBuy, deleteGroupBuy } from '@/lib/groupBuyStorage';
+import { getVerifiedSession, requireAdminSession, sanitizeSafeUrl, sanitizeString, sanitizePositiveNumber } from '@/lib/security';
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -17,7 +18,23 @@ export async function GET(req: NextRequest, { params }: Params) {
       );
     }
 
-    return NextResponse.json({ success: true, groupBuy: item });
+    const session = await getVerifiedSession();
+    const safeItem = session ? item : {
+      ...item,
+      participants: (item.participants || []).map((p) => ({
+        id: p.id,
+        clientName: 'Client vérifié',
+        whatsapp: '',
+        city: '',
+        quantity: p.quantity,
+        variant: p.variant,
+        reservedAt: p.reservedAt,
+        ticketId: '',
+        depositPaid: p.depositPaid
+      }))
+    };
+
+    return NextResponse.json({ success: true, groupBuy: safeItem });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, error: 'Erreur lors de la récupération de la vente en groupe' },
@@ -28,8 +45,26 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 export async function PATCH(req: NextRequest, { params }: Params) {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const { id } = await params;
-    const updates = await req.json();
+    const raw = await req.json();
+
+    const updates: Record<string, any> = {};
+    if (raw.title !== undefined) updates.title = sanitizeString(raw.title, 180);
+    if (raw.description !== undefined) updates.description = sanitizeString(raw.description, 1500);
+    if (raw.imageUrl !== undefined) updates.imageUrl = sanitizeSafeUrl(raw.imageUrl, true);
+    if (raw.priceCFA !== undefined) updates.priceCFA = sanitizePositiveNumber(raw.priceCFA, 0, 50_000_000);
+    if (raw.originalPriceCFA !== undefined) updates.originalPriceCFA = raw.originalPriceCFA ? sanitizePositiveNumber(raw.originalPriceCFA, 0, 50_000_000) : undefined;
+    if (raw.minQuantity !== undefined) updates.minQuantity = Math.max(1, Math.floor(sanitizePositiveNumber(raw.minQuantity, 1, 10000)));
+    if (raw.orderDate !== undefined) updates.orderDate = sanitizeString(raw.orderDate, 40);
+    if (raw.shippingMode !== undefined) updates.shippingMode = raw.shippingMode === 'sea' ? 'sea' : 'air';
+    if (raw.platform !== undefined) updates.platform = sanitizeString(raw.platform, 40).toLowerCase();
+    if (Array.isArray(raw.variants)) updates.variants = raw.variants.map((v: unknown) => sanitizeString(v, 100)).filter(Boolean);
+    if (raw.status !== undefined && ['open', 'goal_reached', 'ordered', 'closed'].includes(raw.status)) {
+      updates.status = raw.status;
+    }
 
     const updated = await updateGroupBuy(id, updates);
     if (!updated) {
@@ -50,6 +85,9 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
 export async function DELETE(req: NextRequest, { params }: Params) {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const { id } = await params;
     const deleted = await deleteGroupBuy(id);
 

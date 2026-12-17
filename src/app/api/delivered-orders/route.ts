@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAllDeliveredOrders, createDeliveredOrder, resetToDefaultDeliveredOrders } from '@/lib/deliveredOrdersStorage';
+import { requireAdminSession, sanitizeString, sanitizeSafeUrl } from '@/lib/security';
 
 export async function GET() {
   try {
@@ -13,6 +14,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const body = await request.json();
 
     if (body.action === 'reset_default') {
@@ -20,41 +24,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, message: 'Réinitialisé aux exemples d’origine', orders });
     }
 
-    const {
-      clientName,
-      location,
-      platform,
-      shippingMode,
-      transitDays,
-      deliveryDate,
-      title,
-      itemsSummary,
-      rating,
-      review,
-      imageUrl,
-      ticketId
-    } = body;
+    const clientName = sanitizeString(body?.clientName, 120);
+    const title = sanitizeString(body?.title, 180);
+    const imageUrl = sanitizeSafeUrl(body?.imageUrl, true);
 
-    if (!clientName?.trim() || !title?.trim() || !imageUrl?.trim()) {
+    if (!clientName || !title || !imageUrl) {
       return NextResponse.json({ 
         success: false, 
-        error: 'Nom du client, titre et photo requis.' 
+        error: 'Nom du client, titre et photo (URL valide) requis.' 
       }, { status: 400 });
     }
 
+    const rawTransit = Number(body?.transitDays);
+    const rawRating = Number(body?.rating);
+
     const newOrder = await createDeliveredOrder({
-      clientName: clientName.trim(),
-      location: location?.trim() || 'Cotonou, Bénin',
-      platform: platform || 'Shein',
-      shippingMode: shippingMode === 'sea' ? 'sea' : 'air',
-      transitDays: Number(transitDays) > 0 ? Number(transitDays) : 18,
-      deliveryDate: deliveryDate?.trim() || 'Récemment livré',
-      title: title.trim(),
-      itemsSummary: itemsSummary?.trim() || title.trim(),
-      rating: Number(rating) >= 1 && Number(rating) <= 5 ? Number(rating) : 5,
-      review: review?.trim() || 'Commande bien reçue et conforme aux attentes !',
-      imageUrl: imageUrl.trim(),
-      ticketId: ticketId?.trim() ? ticketId.trim().toUpperCase() : `CS-${Math.floor(100000 + Math.random() * 900000)}`,
+      clientName,
+      location: sanitizeString(body?.location, 100) || 'Cotonou, Bénin',
+      platform: ['Shein', 'Temu', 'Alibaba', 'Autre'].includes(body?.platform) ? body.platform : 'Shein',
+      shippingMode: body?.shippingMode === 'sea' ? 'sea' : 'air',
+      transitDays: Number.isFinite(rawTransit) && rawTransit > 0 && rawTransit <= 365 ? Math.floor(rawTransit) : 18,
+      deliveryDate: sanitizeString(body?.deliveryDate, 60) || 'Récemment livré',
+      title,
+      itemsSummary: sanitizeString(body?.itemsSummary, 300) || title,
+      rating: Number.isFinite(rawRating) && rawRating >= 1 && rawRating <= 5 ? Math.round(rawRating) : 5,
+      review: sanitizeString(body?.review, 600) || 'Commande bien reçue et conforme aux attentes !',
+      imageUrl,
+      ticketId: sanitizeString(body?.ticketId, 30) ? sanitizeString(body.ticketId, 30).toUpperCase() : `CS-${Math.floor(100000 + Math.random() * 900000)}`,
       verified: true
     });
 

@@ -1,14 +1,27 @@
 import { NextResponse } from 'next/server';
 import { processSuccessfulPaymentAsync, readSubscriptionDataAsync } from '@/lib/subscriptionServer';
 import { notifyNewAdminPasswordTelegram } from '@/lib/telegram';
+import { getVerifiedSession, safeCompare } from '@/lib/security';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { reference, feexpayTransactionId, phoneNumber, operator, amountCFA } = body;
+    const { reference, feexpayTransactionId, phoneNumber, operator, amountCFA, masterPassword } = body;
 
     const data = await readSubscriptionDataAsync();
-    const fee = amountCFA || data.monthlyFeeCFA;
+    const session = await getVerifiedSession();
+    const isSuperAdmin =
+      session?.role === 'super-admin' ||
+      (typeof masterPassword === 'string' && safeCompare(masterPassword, data.superAdminPassword));
+
+    if (!isSuperAdmin) {
+      return NextResponse.json(
+        { success: false, error: 'Non autorisé. Confirmation manuelle réservée au Super Admin.' },
+        { status: 401 }
+      );
+    }
+
+    const fee = Number(amountCFA) > 0 ? Number(amountCFA) : data.monthlyFeeCFA;
 
     const paymentResult = await processSuccessfulPaymentAsync({
       amountCFA: fee,

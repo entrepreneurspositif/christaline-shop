@@ -21,7 +21,7 @@ function PixelWatcher() {
     // --- META / FACEBOOK PIXEL ---
     if (marketing.facebookPixel?.enabled && marketing.facebookPixel.pixelId?.trim()) {
       const fbId = marketing.facebookPixel.pixelId.trim();
-      if (initializedPixelsRef.current.fb !== fbId) {
+      if (/^[a-zA-Z0-9_-]{3,64}$/.test(fbId) && initializedPixelsRef.current.fb !== fbId) {
         initializedPixelsRef.current.fb = fbId;
 
         /* eslint-disable */
@@ -53,7 +53,7 @@ function PixelWatcher() {
     // --- TIKTOK PIXEL ---
     if (marketing.tiktokPixel?.enabled && marketing.tiktokPixel.pixelId?.trim()) {
       const ttId = marketing.tiktokPixel.pixelId.trim();
-      if (initializedPixelsRef.current.tt !== ttId) {
+      if (/^[a-zA-Z0-9_-]{3,64}$/.test(ttId) && initializedPixelsRef.current.tt !== ttId) {
         initializedPixelsRef.current.tt = ttId;
 
         /* eslint-disable */
@@ -99,7 +99,7 @@ function PixelWatcher() {
     // --- GOOGLE ANALYTICS (G-TAG) ---
     if (marketing.googleAnalytics?.enabled && marketing.googleAnalytics.measurementId?.trim()) {
       const gaId = marketing.googleAnalytics.measurementId.trim();
-      if (initializedPixelsRef.current.ga !== gaId) {
+      if (/^[a-zA-Z0-9_-]{3,64}$/.test(gaId) && initializedPixelsRef.current.ga !== gaId) {
         initializedPixelsRef.current.ga = gaId;
 
         const script = document.createElement('script');

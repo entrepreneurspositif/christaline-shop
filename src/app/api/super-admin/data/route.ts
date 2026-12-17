@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readSubscriptionDataAsync } from '@/lib/subscriptionServer';
 import { getMongoConnectionStatus } from '@/lib/mongodb';
+import { safeCompare } from '@/lib/security';
 
 export async function POST(request: Request) {
   try {
@@ -9,7 +10,7 @@ export async function POST(request: Request) {
 
     const data = await readSubscriptionDataAsync();
 
-    if (masterPassword !== data.superAdminPassword) {
+    if (typeof masterPassword !== 'string' || !safeCompare(masterPassword, data.superAdminPassword)) {
       return NextResponse.json({ success: false, error: 'Non autorisé' }, { status: 401 });
     }
 
@@ -20,6 +21,10 @@ export async function POST(request: Request) {
 
     const mongoStatus = getMongoConnectionStatus();
 
+    // Masquer le mot de passe dans l'URI MongoDB si présent
+    const rawUri = process.env.MONGODB_URI || '';
+    const maskedUri = rawUri ? rawUri.replace(/:([^:@]+)@/, ':<password>@') : '';
+
     return NextResponse.json({
       success: true,
       subscription: {
@@ -29,7 +34,7 @@ export async function POST(request: Request) {
         mongoConfigured: mongoStatus.configured,
         mongoConnected: mongoStatus.connected,
         mongoError: mongoStatus.error,
-        mongoUri: process.env.MONGODB_URI || ''
+        mongoUri: maskedUri
       }
     });
   } catch (error) {

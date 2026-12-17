@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getTicketById, updateTicket, deleteTicket, createDefaultTimeline } from '@/lib/storage';
 import { QuoteStatus, OrderItem, TrackingEvent, STATUS_MAP } from '@/lib/types';
 import { notifyTicketStatusUpdateTelegram } from '@/lib/telegram';
+import { requireAdminSession, sanitizePositiveNumber, sanitizeString, sanitizeSafeUrl } from '@/lib/security';
 
 export async function GET(
   request: Request,
@@ -9,7 +10,11 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const ticket = await getTicketById(id);
+    const cleanId = sanitizeString(id, 40);
+    if (!cleanId) {
+      return NextResponse.json({ success: false, error: 'Identifiant invalide' }, { status: 400 });
+    }
+    const ticket = await getTicketById(cleanId);
 
     if (!ticket) {
       return NextResponse.json({ success: false, error: 'Ticket introuvable' }, { status: 404 });
@@ -27,6 +32,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const { id } = await params;
     const ticket = await getTicketById(id);
 
@@ -43,16 +51,25 @@ export async function PATCH(
         const existing = ticket.items.find(e => e.id === it.id);
         if (!existing) return it as OrderItem;
 
-        const quantity = typeof it.quantity === 'number' && it.quantity > 0 ? it.quantity : existing.quantity;
-        const unitPriceCFA = typeof it.unitPriceCFA === 'number' ? it.unitPriceCFA : existing.unitPriceCFA;
-        const shippingFeeCFA = typeof it.shippingFeeCFA === 'number' ? it.shippingFeeCFA : (existing.shippingFeeCFA || 0);
-        const serviceFeeCFA = typeof it.serviceFeeCFA === 'number' ? it.serviceFeeCFA : (existing.serviceFeeCFA || 0);
-        const customsFeeCFA = typeof it.customsFeeCFA === 'number' ? it.customsFeeCFA : (existing.customsFeeCFA || 0);
+        const quantity = typeof it.quantity === 'number' && it.quantity > 0
+          ? Math.min(500, Math.floor(it.quantity))
+          : existing.quantity;
+        const unitPriceCFA = typeof it.unitPriceCFA === 'number'
+          ? sanitizePositiveNumber(it.unitPriceCFA, existing.unitPriceCFA)
+          : existing.unitPriceCFA;
+        const shippingFeeCFA = typeof it.shippingFeeCFA === 'number'
+          ? sanitizePositiveNumber(it.shippingFeeCFA, existing.shippingFeeCFA || 0)
+          : (existing.shippingFeeCFA || 0);
+        const serviceFeeCFA = typeof it.serviceFeeCFA === 'number'
+          ? sanitizePositiveNumber(it.serviceFeeCFA, existing.serviceFeeCFA || 0)
+          : (existing.serviceFeeCFA || 0);
+        const customsFeeCFA = typeof it.customsFeeCFA === 'number'
+          ? sanitizePositiveNumber(it.customsFeeCFA, existing.customsFeeCFA || 0)
+          : (existing.customsFeeCFA || 0);
 
-        // Si l'admin a renseigné directement le prix total de l'article, on le prend en priorité
         let totalItemCFA: number;
-        if (typeof it.totalItemCFA === 'number' && it.totalItemCFA > 0) {
-          totalItemCFA = it.totalItemCFA;
+        if (typeof it.totalItemCFA === 'number' && it.totalItemCFA >= 0) {
+          totalItemCFA = sanitizePositiveNumber(it.totalItemCFA, existing.totalItemCFA || 0);
         } else if (unitPriceCFA > 0) {
           totalItemCFA = (unitPriceCFA * quantity) + shippingFeeCFA + serviceFeeCFA + customsFeeCFA;
         } else {
@@ -62,6 +79,7 @@ export async function PATCH(
         return {
           ...existing,
           ...it,
+          url: it.url ? (sanitizeSafeUrl(it.url) || existing.url) : existing.url,
           quantity,
           unitPriceCFA: unitPriceCFA || totalItemCFA,
           shippingFeeCFA,
@@ -77,18 +95,20 @@ export async function PATCH(
     let updatedQuote = { ...ticket.quote };
     if (body.quote) {
       const itemsSum = updatedItems.reduce((acc, it) => acc + (it.totalItemCFA || 0), 0);
-      const discount = typeof body.quote.discountCFA === 'number' ? body.quote.discountCFA : (ticket.quote.discountCFA || 0);
+      const discount = typeof body.quote.discountCFA === 'number'
+        ? sanitizePositiveNumber(body.quote.discountCFA, ticket.quote.discountCFA || 0)
+        : (ticket.quote.discountCFA || 0);
       
-      const grandTotal = typeof body.quote.grandTotalCFA === 'number' && body.quote.grandTotalCFA > 0
-        ? body.quote.grandTotalCFA
+      const grandTotal = typeof body.quote.grandTotalCFA === 'number' && body.quote.grandTotalCFA >= 0
+        ? sanitizePositiveNumber(body.quote.grandTotalCFA, Math.max(0, itemsSum - discount))
         : Math.max(0, itemsSum - discount);
 
-      const depositRequired = typeof body.quote.depositRequiredCFA === 'number' 
-        ? body.quote.depositRequiredCFA 
+      const depositRequired = typeof body.quote.depositRequiredCFA === 'number'
+        ? sanitizePositiveNumber(body.quote.depositRequiredCFA, ticket.quote.depositRequiredCFA || Math.round(grandTotal * 0.6))
         : (ticket.quote.depositRequiredCFA || Math.round(grandTotal * 0.6));
 
-      const depositPaid = typeof body.quote.depositPaidCFA === 'number' 
-        ? body.quote.depositPaidCFA 
+      const depositPaid = typeof body.quote.depositPaidCFA === 'number'
+        ? sanitizePositiveNumber(body.quote.depositPaidCFA, ticket.quote.depositPaidCFA)
         : ticket.quote.depositPaidCFA;
 
       const balanceRemaining = Math.max(0, grandTotal - depositPaid);
@@ -96,6 +116,7 @@ export async function PATCH(
       updatedQuote = {
         ...updatedQuote,
         ...body.quote,
+        adminNote: body.quote.adminNote !== undefined ? sanitizeString(body.quote.adminNote, 1000) : updatedQuote.adminNote,
         subtotalItemsCFA: itemsSum,
         discountCFA: discount,
         grandTotalCFA: grandTotal,
@@ -108,26 +129,31 @@ export async function PATCH(
 
     // 3. Mise à jour du statut & du suivi colis
     let updatedTracking = { ...ticket.tracking };
-    const newStatus: QuoteStatus | undefined = body.status || body.quote?.status;
+    const rawNewStatus: QuoteStatus | undefined = body.status || body.quote?.status;
+    const newStatus = rawNewStatus && STATUS_MAP[rawNewStatus] ? rawNewStatus : undefined;
+    const nextShippingMode = body.shippingMode === 'sea' ? 'sea' : (body.shippingMode === 'air' ? 'air' : ticket.shippingMode);
 
     if (newStatus && newStatus !== ticket.quote.status) {
       updatedQuote.status = newStatus;
       updatedTracking.currentStatus = newStatus;
       updatedTracking.statusLabel = STATUS_MAP[newStatus]?.label || newStatus;
-      updatedTracking.events = createDefaultTimeline(newStatus, ticket.createdAt);
+      updatedTracking.events = createDefaultTimeline(newStatus, ticket.createdAt, nextShippingMode);
     }
 
     if (body.tracking) {
       updatedTracking = {
         ...updatedTracking,
         ...body.tracking,
+        carrierTrackingUrl: body.tracking.carrierTrackingUrl
+          ? sanitizeSafeUrl(body.tracking.carrierTrackingUrl)
+          : updatedTracking.carrierTrackingUrl
       };
 
       if (body.tracking.customEvent) {
         const customEv: TrackingEvent = {
           id: `ev-${Date.now()}`,
-          title: body.tracking.customEvent.title,
-          description: body.tracking.customEvent.description,
+          title: sanitizeString(body.tracking.customEvent.title, 120),
+          description: sanitizeString(body.tracking.customEvent.description, 400),
           date: new Date().toLocaleDateString('fr-FR', {
             day: '2-digit',
             month: 'short',
@@ -135,7 +161,7 @@ export async function PATCH(
             hour: '2-digit',
             minute: '2-digit',
           }),
-          location: body.tracking.customEvent.location || 'Hub Cotonou',
+          location: sanitizeString(body.tracking.customEvent.location, 100) || 'Hub Cotonou',
           completed: true,
           current: true,
         };
@@ -145,6 +171,7 @@ export async function PATCH(
     }
 
     const updated = await updateTicket(id, {
+      shippingMode: nextShippingMode,
       items: updatedItems,
       quote: updatedQuote,
       tracking: updatedTracking,
@@ -182,6 +209,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAdminSession();
+    if (auth.errorResponse) return auth.errorResponse;
+
     const { id } = await params;
     const deleted = await deleteTicket(id);
 

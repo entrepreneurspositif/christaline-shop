@@ -408,6 +408,19 @@ export async function processSuccessfulPaymentAsync(params: {
   record: SubscriptionPaymentRecord;
 }> {
   const data = await readSubscriptionDataAsync();
+
+  // Idempotence : si cette référence a déjà été validée, ne pas prolonger une seconde fois
+  const existingRecord = data.paymentHistory.find(
+    (p) => p.reference === params.reference && p.status === 'SUCCESS'
+  );
+  if (existingRecord) {
+    return {
+      newPassword: existingRecord.generatedPassword || data.activeAdminPassword,
+      expiresAt: existingRecord.validUntil || data.passwordExpiresAt,
+      record: existingRecord
+    };
+  }
+
   const newPassword = generateRandomAdminPassword();
 
   const durationDays = data.subscriptionDurationDays && data.subscriptionDurationDays > 0 ? data.subscriptionDurationDays : 30;

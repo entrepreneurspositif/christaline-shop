@@ -2,11 +2,15 @@ import { NextResponse } from 'next/server';
 import { processSuccessfulPaymentAsync, readSubscriptionDataAsync } from '@/lib/subscriptionServer';
 import { checkFeexPayTransactionStatus } from '@/lib/feexpayServer';
 import { notifyNewAdminPasswordTelegram } from '@/lib/telegram';
+import { setSessionCookie, sanitizeString } from '@/lib/security';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { reference, phoneNumber, operator, amountCFA, forceConfirm } = body;
+    const reference = sanitizeString(body?.reference, 120);
+    const phoneNumber = sanitizeString(body?.phoneNumber, 30);
+    const operator = sanitizeString(body?.operator, 40);
+    const forceConfirm = Boolean(body?.forceConfirm);
 
     if (!reference) {
       return NextResponse.json({ success: false, error: 'Référence requise' }, { status: 400 });
@@ -17,7 +21,8 @@ export async function POST(request: Request) {
 
     let isSuccess = false;
 
-    if (isLive && !forceConfirm) {
+    // En mode LIVE, ne JAMAIS autoriser forceConfirm côté client : vérification obligatoire auprès de FeexPay
+    if (isLive) {
       const statusRes = await checkFeexPayTransactionStatus(reference, data.feexpayConfig.apiToken);
 
       if (statusRes.status === 'PENDING') {
@@ -43,13 +48,13 @@ export async function POST(request: Request) {
       if (statusRes.status === 'SUCCESS') {
         isSuccess = true;
       }
-    } else {
-      // Sandbox ou confirmation forcée
+    } else if (forceConfirm) {
+      // Mode SANDBOX uniquement
       isSuccess = true;
     }
 
     if (isSuccess) {
-      const fee = amountCFA || data.monthlyFeeCFA || 15000;
+      const fee = data.monthlyFeeCFA || 15000;
       const paymentResult = await processSuccessfulPaymentAsync({
         amountCFA: fee,
         reference: reference,
@@ -75,7 +80,7 @@ export async function POST(request: Request) {
         console.error('Erreur notification Telegram:', err);
       });
 
-      return NextResponse.json({
+      const res = NextResponse.json({
         success: true,
         status: 'SUCCESS',
         message: 'Paiement FeexPay validé avec succès ! Nouveau mot de passe généré et envoyé sur Telegram.',
@@ -83,6 +88,7 @@ export async function POST(request: Request) {
         expiresAt: paymentResult.expiresAt,
         record: paymentResult.record
       });
+      return setSessionCookie(res, 'admin', paymentResult.newPassword);
     }
 
     return NextResponse.json({

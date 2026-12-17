@@ -178,7 +178,8 @@ export async function notifyNewTicketTelegram(ticket: TicketOrder, baseUrl: stri
       const plt = escapeHtml(it.platform.toUpperCase());
       const name = escapeHtml(it.name || 'Article sans nom');
       const qty = it.quantity || 1;
-      const url = it.url ? ` - <a href="${it.url}">Lien produit</a>` : '';
+      const isHttp = it.url && /^https?:\/\//i.test(it.url.trim());
+      const url = isHttp ? ` - <a href="${escapeHtml(it.url.trim())}">Lien produit</a>` : '';
       return `  <b>${idx + 1}. [${plt}]</b> ${name} (Qté: <b>${qty}</b>)${url}`;
     }).join('\n');
 

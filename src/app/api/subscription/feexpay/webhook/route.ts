@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { processSuccessfulPaymentAsync, readSubscriptionDataAsync } from '@/lib/subscriptionServer';
+import { checkFeexPayTransactionStatus } from '@/lib/feexpayServer';
 import { notifyNewAdminPasswordTelegram } from '@/lib/telegram';
 
 export async function POST(request: Request) {
@@ -7,13 +8,30 @@ export async function POST(request: Request) {
     const body = await request.json();
     // Format typique webhook FeexPay
     const status = String(body?.status || body?.transaction_status || '').toUpperCase();
-    const reference = body?.reference || body?.custom_id || body?.id || `FP_WH_${Date.now()}`;
+    const reference = body?.reference || body?.custom_id || body?.id;
     const amount = Number(body?.amount) || 0;
     const phoneNumber = body?.phoneNumber || body?.phone;
     const operator = body?.operator || 'FeexPay';
 
+    if (!reference) {
+      return NextResponse.json({ success: false, error: 'Référence manquante' }, { status: 400 });
+    }
+
     if (status === 'SUCCESSFUL' || status === 'SUCCESS' || status === 'PAID') {
       const data = await readSubscriptionDataAsync();
+      const isLive = data.feexpayConfig.mode === 'LIVE' && !!(data.feexpayConfig.shopId && data.feexpayConfig.apiToken);
+
+      // En mode LIVE, vérifier obligatoirement le statut réel auprès de l'API FeexPay avant de valider
+      if (isLive) {
+        const verified = await checkFeexPayTransactionStatus(String(reference), data.feexpayConfig.apiToken);
+        if (verified.status !== 'SUCCESS') {
+          return NextResponse.json(
+            { success: false, error: 'Transaction non confirmée par l\'API FeexPay' },
+            { status: 403 }
+          );
+        }
+      }
+
       const fee = amount > 0 ? amount : data.monthlyFeeCFA;
 
       const result = await processSuccessfulPaymentAsync({
