@@ -1,18 +1,28 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-serif: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 :root {
-  --background: #fffdfd;
-  --foreground: #1c1917;
-  --primary-pink: #e11d48;
-  --primary-pink-dark: #be123c;
-  --gold-accent: #d97706;
+  --background: #FAF7F5;
+  --surface: #FFFFFF;
+  --surface-warm: #F4EFEA;
+  --foreground: #1C1716;
+  --primary-rose: #9F1239;
+  --primary-rose-hover: #881337;
+  --gold-accent: #B47B1D;
+  --gold-soft: #F3E6CE;
+  --border-luxury: #EAE1DA;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Effets d'impression pour l'exportation du devis / reçu */
@@ -33,31 +43,67 @@ body {
   }
 }
 
-/* Animations et dégradés élégants */
+/* Textures & dégradés éditoriaux Luxe Moderne */
+.bg-editorial-ivory {
+  background-color: #FAF7F5;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(159, 18, 57, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 10%, rgba(180, 123, 29, 0.07) 0px, transparent 50%);
+}
+
 .bg-mesh-pattern {
-  background-color: #fffbfa;
+  background-color: #FAF7F5;
   background-image: 
-    radial-gradient(at 10% 20%, rgba(244, 63, 94, 0.08) 0px, transparent 50%),
-    radial-gradient(at 90% 10%, rgba(251, 146, 60, 0.08) 0px, transparent 50%),
-    radial-gradient(at 50% 90%, rgba(236, 72, 153, 0.06) 0px, transparent 50%);
+    radial-gradient(at 10% 20%, rgba(159, 18, 57, 0.06) 0px, transparent 50%),
+    radial-gradient(at 90% 10%, rgba(180, 123, 29, 0.08) 0px, transparent 50%),
+    radial-gradient(at 50% 90%, rgba(190, 18, 60, 0.04) 0px, transparent 50%);
 }
 
 .text-gradient-gold {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 50%, #f59e0b 100%);
+  background: linear-gradient(135deg, #B47B1D 0%, #D49A35 50%, #925E0E 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-rose {
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 50%, #9f1239 100%);
+  background: linear-gradient(135deg, #9F1239 0%, #BE123C 55%, #881337 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
+.luxury-card {
+  background: #FFFFFF;
+  border: 1px solid #EAE1DA;
+  box-shadow: 0 12px 36px -14px rgba(28, 23, 22, 0.08);
+}
+
 .glow-card {
-  box-shadow: 0 10px 30px -10px rgba(225, 29, 72, 0.15);
+  box-shadow: 0 14px 40px -14px rgba(159, 18, 57, 0.14);
 }
 
 .glow-card-gold {
-  box-shadow: 0 10px 30px -10px rgba(217, 119, 6, 0.2);
+  box-shadow: 0 14px 40px -14px rgba(180, 123, 29, 0.18);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInUp 0.35s ease-out forwards;
 }

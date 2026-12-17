@@ -239,7 +239,7 @@ export default function OrderForm() {
 
   if (createdTicket) {
     return (
-      <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-xl border border-rose-100 max-w-3xl mx-auto text-center space-y-8 animate-fade-in">
+      <div className="bg-white rounded-[2rem] p-8 sm:p-10 shadow-xl border border-[#EAE1DA] max-w-3xl mx-auto text-center space-y-8 animate-fade-in">
         <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 mb-2">
           <CheckCircle2 className="w-12 h-12" />
         </div>
@@ -257,20 +257,20 @@ export default function OrderForm() {
         </div>
 
         {/* Ticket Box géant */}
-        <div className="bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50 p-6 rounded-2xl border-2 border-dashed border-rose-300 relative max-w-md mx-auto">
-          <div className="text-xs font-semibold uppercase text-stone-500 mb-1">Votre Numéro de Ticket</div>
-          <div className="text-4xl font-mono font-black text-rose-700 tracking-wider">
+        <div className="bg-gradient-to-br from-[#FAF7F5] via-white to-[#F3E6CE]/50 p-6 rounded-3xl border-2 border-dashed border-[#D49A35]/50 relative max-w-md mx-auto">
+          <div className="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1">Votre Numéro de Ticket</div>
+          <div className="text-4xl font-mono font-black text-[#9F1239] tracking-wider">
             {createdTicket.id}
           </div>
           <p className="text-xs text-stone-500 mt-2">
-            Conservez ce numéro pour consulter le prix de vos articles et suivre l'avancée de votre colis.
+            Conservez ce numéro pour consulter le prix de vos articles et suivre l&apos;avancée de votre colis.
           </p>
 
           <button
             onClick={copyTicketId}
-            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-white text-stone-800 rounded-xl text-xs font-bold border border-rose-200 hover:bg-rose-100/50 shadow-xs transition-colors cursor-pointer"
+            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-white text-[#1C1716] rounded-full text-xs font-bold border border-[#EAE1DA] hover:bg-[#FAF7F5] shadow-2xs transition-colors cursor-pointer"
           >
-            <Copy className="w-4 h-4 text-rose-600" />
+            <Copy className="w-4 h-4 text-[#9F1239]" />
             {copiedTicket ? 'Copié dans le presse-papier !' : 'Copier le numéro de ticket'}
           </button>
         </div>
@@ -282,17 +282,17 @@ export default function OrderForm() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackContactClick('whatsapp', 'order_ticket_whatsapp')}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3.5 rounded-xl text-sm shadow-md shadow-emerald-200 transition-all hover:scale-102"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-3.5 rounded-full text-sm shadow-md transition-all hover:scale-102"
           >
             <MessageCircle className="w-5 h-5 fill-white" />
-            <span>Envoyer à Christaline sur WhatsApp (Bénin)</span>
+            <span>Envoyer à Christaline sur WhatsApp</span>
           </a>
 
           <button
             onClick={() => router.push(`/ticket/${createdTicket.id}`)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-bold px-6 py-3.5 rounded-xl text-sm shadow-md shadow-rose-200 transition-all hover:scale-102 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#9F1239] hover:bg-[#881337] text-white font-bold px-6 py-3.5 rounded-full text-sm shadow-md transition-all hover:scale-102 cursor-pointer"
           >
-            <span>Voir mon devis & mon ticket</span>
+            <span>Voir mon devis &amp; mon ticket</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -322,19 +322,19 @@ export default function OrderForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-rose-100 max-w-4xl mx-auto space-y-10">
+    <form onSubmit={handleSubmit} className="luxury-card rounded-[2rem] p-6 sm:p-10 max-w-4xl mx-auto space-y-10">
       
       {/* En-tête formulaire */}
-      <div className="border-b border-rose-100 pb-6">
-        <div className="inline-flex items-center gap-2 text-rose-600 bg-rose-50 px-3 py-1 rounded-full text-xs font-bold mb-3 border border-rose-200">
-          <Sparkles className="w-3.5 h-3.5" />
+      <div className="border-b border-[#EAE1DA] pb-6">
+        <div className="inline-flex items-center gap-2 text-[#9F1239] bg-[#FAF7F5] px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.12em] mb-3 border border-[#EAE1DA]">
+          <Sparkles className="w-3.5 h-3.5 text-[#B47B1D]" />
           Précommandes Sécurisées • Bénin
         </div>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-900 font-serif">
-          Ajoutez vos articles Shein, Temu & autres
+        <h2 className="text-2xl sm:text-3xl font-black text-[#1C1716] font-serif">
+          Ajoutez vos articles Shein, Temu &amp; autres
         </h2>
         <p className="text-stone-600 text-sm mt-1">
-          Collez le lien de chaque article. Notre équipe calcule le montant total en FCFA et s'occupe de l'achat et de l'expédition vers le Bénin.
+          Collez le lien de chaque article. Notre maison calcule le montant total en FCFA et s&apos;occupe de l&apos;achat et de l&apos;expédition vers le Bénin.
         </p>
       </div>
 
@@ -346,9 +346,9 @@ export default function OrderForm() {
       )}
 
       {/* SECTION CHOIX DU MODE D'EXPÉDITION & DÉLAI */}
-      <div className="space-y-3 bg-gradient-to-br from-rose-50/60 to-amber-50/60 p-5 rounded-2xl border border-rose-200">
-        <label className="block text-xs font-bold text-stone-800 uppercase tracking-wider">
-          Choisissez votre mode de livraison vers le Bénin <span className="text-rose-500">*</span>
+      <div className="space-y-3 bg-[#FAF7F5] p-5 rounded-3xl border border-[#EAE1DA]">
+        <label className="block text-xs font-bold text-[#1C1716] uppercase tracking-wider">
+          Choisissez votre mode de livraison vers le Bénin <span className="text-[#9F1239]">*</span>
         </label>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -358,11 +358,11 @@ export default function OrderForm() {
             onClick={() => setShippingMode('air')}
             className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5 ${
               shippingMode === 'air'
-                ? 'bg-white border-rose-600 shadow-md ring-2 ring-rose-200'
-                : 'bg-white/80 border-stone-200 hover:border-stone-300'
+                ? 'bg-white border-[#9F1239] shadow-md ring-2 ring-[#9F1239]/15'
+                : 'bg-white/80 border-[#EAE1DA] hover:border-stone-300'
             }`}
           >
-            <div className={`p-2.5 rounded-xl shrink-0 ${shippingMode === 'air' ? 'bg-rose-100 text-rose-600' : 'bg-stone-100 text-stone-500'}`}>
+            <div className={`p-2.5 rounded-xl shrink-0 ${shippingMode === 'air' ? 'bg-[#9F1239]/10 text-[#9F1239]' : 'bg-stone-100 text-stone-500'}`}>
               <Plane className="w-6 h-6" />
             </div>
             <div className="space-y-1">
@@ -711,9 +711,9 @@ export default function OrderForm() {
         <button
           type="button"
           onClick={addItem}
-          className="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-rose-300 hover:border-rose-500 hover:bg-rose-50/50 text-rose-700 font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+          className="w-full py-3.5 px-4 rounded-full border-2 border-dashed border-[#9F1239]/40 hover:border-[#9F1239] hover:bg-[#FAF7F5] text-[#9F1239] font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
         >
-          <Plus className="w-5 h-5 text-rose-600" />
+          <Plus className="w-5 h-5 text-[#9F1239]" />
           <span>Ajouter un autre article à cette commande</span>
         </button>
       </div>
@@ -733,15 +733,15 @@ export default function OrderForm() {
       </div>
 
       {/* RAPPEL DES DÉLAIS OFFICIELS */}
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-rose-50 border border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-700">
+      <div className="p-4 rounded-2xl bg-[#FAF7F5] border border-[#EAE1DA] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-700">
         <div className="flex items-center gap-2.5">
-          <Clock className="w-5 h-5 text-amber-600 shrink-0" />
+          <Clock className="w-5 h-5 text-[#B47B1D] shrink-0" />
           <span>
             Mode choisi : <strong>{shippingMode === 'sea' ? 'Voie Maritime (2 à 3 mois)' : 'Voie Aérienne (Au plus 1 mois)'}</strong> vers le Bénin.
           </span>
         </div>
-        <div className="flex items-center gap-1.5 font-bold text-rose-700">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+        <div className="flex items-center gap-1.5 font-bold text-[#9F1239]">
+          <ShieldCheck className="w-4 h-4 text-emerald-700" />
           <span>Paiement sécurisé Mobile Money</span>
         </div>
       </div>
@@ -751,7 +751,7 @@ export default function OrderForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-700 hover:via-pink-700 hover:to-amber-700 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-rose-200 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full py-4 px-6 rounded-full bg-gradient-to-r from-[#9F1239] via-[#881337] to-[#1C1716] hover:from-[#881337] hover:to-stone-900 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-[#9F1239]/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-3 cursor-pointer"
         >
           {isSubmitting ? (
             <>

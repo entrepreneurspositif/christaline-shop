@@ -37,29 +37,29 @@ export default function SuiviPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50/60">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F5]">
       <Navbar />
 
       <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full space-y-16">
         
         {/* Titre & Hero */}
         <div className="text-center space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3.5 py-1.5 rounded-full border border-rose-200 inline-flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9F1239] bg-white px-4 py-1.5 rounded-full border border-[#EAE1DA] inline-flex items-center gap-1.5 shadow-2xs">
+            <Sparkles className="w-3.5 h-3.5 text-[#B47B1D]" />
             Espace Client • Suivi en Temps Réel
           </span>
-          <h1 className="text-3xl sm:text-5xl font-black text-stone-900 font-serif">
-            Suivre mon Ticket & Devis
+          <h1 className="text-3xl sm:text-5xl font-black text-[#1C1716] font-serif">
+            Suivre mon Ticket &amp; Devis
           </h1>
           <p className="text-stone-600 text-sm sm:text-base max-w-xl mx-auto">
-            Consultez le chiffrage en FCFA de vos articles Shein, Temu ou autres plateformes et suivez l'acheminement de votre colis jusqu'à la livraison au Bénin.
+            Consultez le chiffrage en FCFA de vos articles Shein, Temu ou autres plateformes et suivez l&apos;acheminement de votre colis jusqu&apos;à la livraison au Bénin.
           </p>
         </div>
 
         {/* Barre de Recherche Principale */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-rose-100 max-w-2xl mx-auto">
+        <div className="luxury-card p-6 sm:p-8 rounded-[2rem] max-w-2xl mx-auto">
           <form onSubmit={handleSearch} className="space-y-4">
-            <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+            <label className="block text-xs font-bold text-[#1C1716] uppercase tracking-wider">
               Entrez votre numéro de ticket officiel
             </label>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -70,19 +70,19 @@ export default function SuiviPage() {
                   placeholder="Ex: CS-784210"
                   value={ticketInput}
                   onChange={(e) => setTicketInput(e.target.value)}
-                  className="w-full px-5 py-4 rounded-2xl border-2 border-stone-200 focus:border-rose-500 text-base sm:text-lg font-mono font-bold tracking-wide outline-hidden bg-stone-50/50 uppercase placeholder:normal-case placeholder:font-sans placeholder:font-normal"
+                  className="w-full px-5 py-4 rounded-2xl border-2 border-[#EAE1DA] focus:border-[#9F1239] text-base sm:text-lg font-mono font-bold tracking-wide outline-hidden bg-[#FAF7F5] uppercase placeholder:normal-case placeholder:font-sans placeholder:font-normal"
                 />
               </div>
               <button
                 type="submit"
-                className="py-4 px-8 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-black text-base shadow-md shadow-rose-200 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
+                className="py-4 px-8 rounded-full bg-[#9F1239] hover:bg-[#881337] text-white font-bold text-base shadow-md shadow-[#9F1239]/20 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
                 <Search className="w-5 h-5" />
                 <span>Rechercher</span>
               </button>
             </div>
-            <p className="text-xs text-stone-400">
-              💡 Le numéro de ticket commence par "CS-" suivi de 6 chiffres (reçu lors de la soumission de votre commande).
+            <p className="text-xs text-stone-500">
+              💡 Le numéro de ticket commence par &ldquo;CS-&rdquo; suivi de 6 chiffres (reçu lors de la soumission de votre commande).
             </p>
           </form>
         </div>

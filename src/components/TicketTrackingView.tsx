@@ -110,10 +110,10 @@ export default function TicketTrackingView({ ticket }: Props) {
     <div className="space-y-8 max-w-5xl mx-auto printable-card">
       
       {/* EN-TÊTE DU TICKET */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-rose-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="luxury-card rounded-[2rem] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="text-xs font-mono font-bold bg-stone-900 text-white px-3 py-1 rounded-lg">
+            <span className="text-xs font-mono font-bold bg-[#1C1716] text-[#F3E6CE] px-3 py-1 rounded-full">
               TICKET OFFICIEL • BÉNIN
             </span>
             <span className={`text-xs font-bold px-3 py-1 rounded-full border flex items-center gap-1.5 ${statusConfig.badgeClass}`}>
@@ -126,7 +126,7 @@ export default function TicketTrackingView({ ticket }: Props) {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-rose-700 flex items-center gap-3">
+          <h1 className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-[#9F1239] flex items-center gap-3">
             <span>{ticket.id}</span>
           </h1>
 

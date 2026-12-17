@@ -11,7 +11,6 @@ import {
   Crown, 
   Heart, 
   Truck, 
-  Clock, 
   ShieldCheck, 
   CheckCircle2, 
   ArrowRight, 
@@ -20,8 +19,6 @@ import {
   MessageCircle, 
   Phone,
   HelpCircle,
-  ExternalLink,
-  ChevronDown,
   Users,
   Calendar
 } from 'lucide-react';
@@ -41,31 +38,31 @@ export default function Home() {
       tag: 'Shein & Temu'
     },
     {
-      title: 'Accessoires de Maquillage',
+      title: 'Beauté & Maquillage',
       desc: 'Sets de pinceaux luxe, palettes, faux cils',
       icon: '💄',
       tag: 'Temu & Shein'
     },
     {
-      title: 'Robes de Soirée & Chic',
+      title: 'Robes de Soirée',
       desc: 'Robes de cocktail, plissées, satinées, mariages',
       icon: '👗',
       tag: 'Toutes plateformes'
     },
     {
-      title: 'Costumes Homme & Blazers',
+      title: 'Costumes & Blazers',
       desc: 'Costumes 3 pièces, vestes de cérémonie',
       icon: '👔',
       tag: 'Shein & Temu'
     },
     {
-      title: 'Joggings & Streetwear',
+      title: 'Streetwear & Sets',
       desc: 'Ensembles sweats à capuche molletonnés',
       icon: '👖',
       tag: 'Temu & Shein'
     },
     {
-      title: 'Vestes & Doudounes',
+      title: 'Vestes & Manteaux',
       desc: 'Manteaux chauds, vestes matelassées chic',
       icon: '🧥',
       tag: 'Toutes plateformes'
@@ -75,23 +72,23 @@ export default function Home() {
   const steps = [
     {
       num: '01',
-      title: 'Choisissez & Copiez les Liens',
-      desc: 'Faites votre shopping sur l\'application Shein, Temu ou toute autre plateforme partenaire. Cliquez sur "Partager" puis copiez le lien de vos articles préférés.'
+      title: 'Sélectionnez & Copiez les Liens',
+      desc: 'Faites votre shopping sur Shein, Temu ou toute plateforme partenaire. Cliquez sur "Partager" puis copiez le lien de vos articles préférés.'
     },
     {
       num: '02',
-      title: 'Remplissez le Formulaire',
-      desc: 'Collez vos liens dans notre formulaire ci-dessous avec vos options et choisissez votre mode d\'expédition (Aérien ou Maritime). Vous recevez immédiatement votre numéro de Ticket officiel.'
+      title: 'Remplissez votre Demande',
+      desc: 'Collez vos liens dans le formulaire ci-dessous, choisissez votre mode d\'expédition (Aérien ou Maritime) et recevez votre Ticket officiel.'
     },
     {
       num: '03',
-      title: 'Consultez votre Devis en FCFA',
-      desc: 'L\'équipe Christaline calcule le prix total de vos articles en FCFA incluant tous les frais. Vous voyez directement le montant net par article sans calcul complexe.'
+      title: 'Recevez votre Devis en FCFA',
+      desc: 'La maison Christaline calcule le prix net de chaque article en FCFA, incluant l\'achat en devises, le fret et l\'acheminement au Bénin.'
     },
     {
       num: '04',
-      title: 'Validez & Suivez votre Colis',
-      desc: 'Validez votre réservation avec un acompte via Mobile Money Bénin. Suivez en temps réel chaque étape de l\'acheminement jusqu\'à la livraison (Aérien : au plus 1 mois • Maritime : 2 à 3 mois).'
+      title: 'Validez & Suivez en Direct',
+      desc: 'Réglez votre acompte via Mobile Money Bénin et suivez votre colis en temps réel jusqu\'à la remise (Aérien ≤ 1 mois • Maritime 2 à 3 mois).'
     }
   ];
 
@@ -115,104 +112,109 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F5]">
       <Navbar />
 
-      <main className="flex-1 space-y-20 pb-20">
+      <main className="flex-1 space-y-20 pb-24">
         
         {/* ============================================================ */}
-        {/* HERO SECTION */}
+        {/* HERO SECTION — LUXE MODERNE & ÉDITORIAL */}
         {/* ============================================================ */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-rose-50/80 via-pink-50/40 to-white pt-10 sm:pt-16 pb-16 border-b border-rose-100">
+        <section className="relative overflow-hidden bg-editorial-ivory pt-10 sm:pt-16 pb-16 sm:pb-20 border-b border-[#EAE1DA]">
           
-          {/* Éléments décoratifs en arrière-plan */}
+          {/* Lumières ambiantes douces */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none overflow-hidden">
-            <div className="absolute -top-24 -left-20 w-96 h-96 bg-rose-200/40 rounded-full blur-3xl" />
-            <div className="absolute top-1/2 -right-20 w-96 h-96 bg-amber-200/30 rounded-full blur-3xl" />
+            <div className="absolute -top-24 -left-20 w-96 h-96 bg-[#9F1239]/8 rounded-full blur-3xl" />
+            <div className="absolute top-1/3 -right-20 w-96 h-96 bg-[#D49A35]/12 rounded-full blur-3xl" />
           </div>
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               
-              {/* Colonne Gauche : Texte & Accroche */}
+              {/* Colonne Gauche : Éditorial & Actions */}
               <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
                 
-                {/* Badge d'en-tête */}
-                <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-white/90 border border-rose-200 shadow-xs px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-rose-700 max-w-full">
-                  <Crown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 fill-amber-400 shrink-0" />
-                  <span className="truncate">CHRISTALINE SHOP • PRÉCOMMANDES BÉNIN</span>
+                <div className="inline-flex items-center gap-2 bg-white border border-[#EAE1DA] shadow-2xs px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] uppercase text-[#9F1239]">
+                  <Crown className="w-3.5 h-3.5 text-[#B47B1D] fill-[#E5B85C] shrink-0" />
+                  <span>Maison Christaline • Précommandes Bénin</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-stone-900 font-serif tracking-tight leading-tight">
-                  Précommandez sur <br />
-                  <span className="text-stone-900 bg-stone-100 px-2 py-0.5 rounded-lg border border-stone-200 text-2xl sm:text-4xl lg:text-5xl inline-block mt-1">SHEIN</span>{' '}
-                  <span className="font-sans font-light">&</span>{' '}
-                  <span className="text-amber-700 bg-amber-100 px-2 py-0.5 rounded-lg border border-amber-200 text-2xl sm:text-4xl lg:text-5xl inline-block mt-1">TEMU</span>
-                  <span className="block text-base sm:text-2xl font-sans font-normal text-stone-500 mt-2">en toute sérénité au Bénin</span>
+                <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-black text-[#1C1716] font-serif tracking-tight leading-[1.12]">
+                  Commandez sur{' '}
+                  <span className="inline-block bg-[#1C1716] text-white px-3 py-0.5 rounded-xl text-2xl sm:text-4xl lg:text-[2.6rem] align-middle tracking-wide">
+                    SHEIN
+                  </span>{' '}
+                  <span className="font-sans font-light text-stone-400">&amp;</span>{' '}
+                  <span className="inline-block bg-[#F3E6CE] text-[#6E4506] px-3 py-0.5 rounded-xl border border-[#D49A35]/40 text-2xl sm:text-4xl lg:text-[2.6rem] align-middle tracking-wide">
+                    TEMU
+                  </span>
+                  <span className="block text-lg sm:text-2xl font-sans font-medium text-stone-500 mt-3">
+                    avec élégance et sérénité au Bénin
+                  </span>
                 </h1>
 
                 <p className="text-sm sm:text-lg text-stone-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  Plus besoin de carte bancaire internationale ! Collez simplement les liens de vos articles, obtenez votre <strong>ticket avec devis en FCFA</strong> et suivez votre colis étape par étape.
+                  Sans carte bancaire internationale. Partagez simplement les liens de vos articles, recevez votre <strong className="text-[#1C1716]">devis officiel en FCFA</strong> et suivez votre colis jusqu&apos;à Cotonou.
                 </p>
 
-                {/* Badges Flyer Clés (condensés mobile-first) */}
-                <div className="flex flex-wrap justify-center lg:justify-start gap-2 sm:gap-3 pt-2 text-[11px] sm:text-xs font-bold">
-                  <div className="flex items-center gap-1.5 sm:gap-2 bg-rose-100/80 text-rose-800 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-rose-200">
-                    <ShoppingBag className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                {/* Piliers clés */}
+                <div className="flex flex-wrap justify-center lg:justify-start gap-2.5 pt-1 text-[11px] sm:text-xs font-bold">
+                  <div className="flex items-center gap-2 bg-white text-[#9F1239] px-3.5 py-2 rounded-full border border-[#EAE1DA] shadow-2xs">
+                    <ShoppingBag className="w-3.5 h-3.5 text-[#9F1239] shrink-0" />
                     <span>Sur Réservation</span>
                   </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 bg-amber-100/80 text-amber-900 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-amber-200">
-                    <Truck className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  <div className="flex items-center gap-2 bg-white text-[#6E4506] px-3.5 py-2 rounded-full border border-[#EAE1DA] shadow-2xs">
+                    <Truck className="w-3.5 h-3.5 text-[#B47B1D] shrink-0" />
                     <span>Aérien ≤ 1 mois • Mer 2-3 mois</span>
                   </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 bg-emerald-100/80 text-emerald-800 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border border-emerald-200">
+                  <div className="flex items-center gap-2 bg-white text-emerald-800 px-3.5 py-2 rounded-full border border-[#EAE1DA] shadow-2xs">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     <span>Mobile Money Bénin</span>
                   </div>
                 </div>
 
-                {/* Boutons d'action Hero */}
+                {/* Boutons d'action */}
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-4">
                   <a
                     href="#commander"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white font-black px-6 py-4 rounded-2xl text-sm sm:text-base shadow-lg shadow-rose-200 transition-all hover:-translate-y-0.5"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#9F1239] hover:bg-[#881337] text-white font-bold px-7 py-4 rounded-full text-sm sm:text-base shadow-lg shadow-[#9F1239]/20 transition-all hover:-translate-y-0.5"
                   >
-                    <Sparkles className="w-5 h-5" />
+                    <Sparkles className="w-4 h-4 text-[#E5B85C]" />
                     <span>Passer une commande (Gratuit)</span>
                   </a>
 
                   <Link
                     href="/ventes-groupees"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 text-amber-950 font-black px-5 py-4 rounded-2xl text-sm sm:text-base border-2 border-amber-300 transition-all hover:-translate-y-0.5 shadow-sm"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#F3E6CE] hover:bg-[#EAD6B0] text-[#6E4506] font-bold px-6 py-4 rounded-full text-sm sm:text-base border border-[#D49A35]/40 transition-all hover:-translate-y-0.5 shadow-2xs"
                   >
-                    <Users className="w-5 h-5 text-amber-600" />
-                    <span>🔥 Ventes en Groupe</span>
+                    <Users className="w-4 h-4 text-[#925E0E]" />
+                    <span>Ventes en Groupe VIP</span>
                   </Link>
 
                   <Link
                     href="/suivi"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-stone-50 text-stone-800 font-bold px-5 py-4 rounded-2xl text-sm sm:text-base border-2 border-stone-200 hover:border-rose-300 transition-all"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F4EFEA] text-[#1C1716] font-bold px-6 py-4 rounded-full text-sm sm:text-base border border-[#EAE1DA] transition-all"
                   >
-                    <Search className="w-5 h-5 text-rose-600" />
+                    <Search className="w-4 h-4 text-[#9F1239]" />
                     <span>Suivre mon ticket</span>
                   </Link>
                 </div>
 
-                {/* Citation flyer */}
+                {/* Signature éditoriale */}
                 <div className="pt-2 text-xs italic text-stone-500 flex items-center justify-center lg:justify-start gap-2">
-                  <Heart className="w-4 h-4 text-rose-500 fill-rose-500 shrink-0" />
-                  <span>&ldquo;Merci pour votre patience. La qualité vaut parfois quelques jours d'attente.&rdquo;</span>
+                  <Heart className="w-4 h-4 text-[#9F1239] fill-[#9F1239] shrink-0" />
+                  <span>&ldquo;Merci pour votre patience. La qualité vaut parfois quelques jours d&apos;attente.&rdquo;</span>
                 </div>
 
               </div>
 
-              {/* Colonne Droite : Carte Flyer & Recherche Rapide */}
-              <div className="lg:col-span-5 space-y-4">
+              {/* Colonne Droite : Accès Rapide Ticket & Affiche */}
+              <div className="lg:col-span-5 space-y-5">
                 
-                {/* Carte de Recherche Rapide de Ticket */}
-                <div className="bg-white p-6 rounded-3xl shadow-xl border border-rose-100 space-y-4">
+                {/* Carte Accès Rapide Ticket */}
+                <div className="luxury-card p-6 rounded-3xl space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
+                    <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#9F1239] flex items-center gap-1.5">
                       <Search className="w-4 h-4" />
                       Accès Rapide Ticket
                     </span>
@@ -234,45 +236,45 @@ export default function Home() {
                         placeholder="Ex: CS-784210"
                         value={quickTicketId}
                         onChange={(e) => setQuickTicketId(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl border border-stone-200 text-sm font-mono font-bold uppercase placeholder:normal-case placeholder:font-sans placeholder:font-normal focus:border-rose-500 outline-hidden bg-stone-50"
+                        className="w-full px-4 py-3 rounded-2xl border border-[#EAE1DA] text-sm font-mono font-bold uppercase placeholder:normal-case placeholder:font-sans placeholder:font-normal focus:border-[#9F1239] outline-hidden bg-[#FAF7F5]"
                       />
                       <button
                         type="submit"
-                        className="px-4 py-3 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-bold shrink-0 transition-colors cursor-pointer"
+                        className="px-5 py-3 bg-[#1C1716] hover:bg-stone-800 text-white rounded-2xl text-xs font-bold shrink-0 transition-colors cursor-pointer"
                       >
                         Consulter
                       </button>
                     </div>
                   </form>
-                  <p className="text-[11px] text-stone-400">
-                    Entrez votre numéro de ticket pour voir votre devis et l'avancement du colis.
+                  <p className="text-[11px] text-stone-500">
+                    Saisissez votre numéro de ticket pour consulter votre devis en FCFA et le suivi du colis.
                   </p>
                 </div>
 
-                {/* Flyer Showcase interactif */}
-                <div className="relative group rounded-3xl overflow-hidden border-2 border-rose-200 shadow-xl bg-white p-2">
-                  <div className="relative h-72 sm:h-80 w-full rounded-2xl overflow-hidden bg-stone-100">
+                {/* Cadre Affiche Officielle */}
+                <div className="relative group rounded-3xl overflow-hidden border border-[#EAE1DA] shadow-xl bg-white p-2.5">
+                  <div className="relative h-72 sm:h-80 w-full rounded-2xl overflow-hidden bg-[#F4EFEA]">
                     <Image
                       src={settings?.homepageFlyerUrl || "/images/christaline-flyer.jpg"}
-                      alt="Christaline Shop Flyer Officiel"
+                      alt="Christaline Shop Affiche Officielle"
                       fill
                       className="object-cover object-top group-hover:scale-102 transition-transform duration-500"
                       unoptimized
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent flex flex-col justify-end p-5 text-white">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#161211]/85 via-transparent to-transparent flex flex-col justify-end p-5 text-white">
                       <div className="flex items-center justify-between">
                         <div>
-                          <div className="text-xs font-bold text-amber-300">AFFICHE OFFICIELLE</div>
+                          <div className="text-[10px] font-bold tracking-[0.2em] text-[#E5B85C] uppercase">Affiche Officielle</div>
                           <div className="text-lg font-black font-serif">Christaline SHOP</div>
                         </div>
                         <button
                           onClick={() => setShowFlyerModal(true)}
-                          className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-md text-xs font-bold transition-colors cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-xs font-bold transition-colors cursor-pointer border border-white/20"
                         >
                           Agrandir
                         </button>
                       </div>
-                      <div className="text-xs text-stone-200 mt-1 flex items-center gap-2">
+                      <div className="text-xs text-stone-200 mt-1.5 flex items-center gap-2">
                         <Phone className="w-3.5 h-3.5 text-emerald-400" />
                         <span>WhatsApp / Appel : <strong className="font-mono">{formatPhoneNumber(settings?.phone || '0154072488')}</strong></span>
                       </div>
@@ -287,53 +289,54 @@ export default function Home() {
         </section>
 
         {/* ============================================================ */}
-        {/* BANNIÈRE VENTES EN GROUPE / ACHATS GROUPÉS */}
+        {/* BANNIÈRE VENTES EN GROUPE / ACHATS GROUPÉS VIP */}
         {/* ============================================================ */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-r from-stone-900 via-stone-850 to-stone-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-stone-800 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-4 max-w-xl text-center md:text-left">
-              <div className="inline-flex items-center gap-2 bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>Nouveau • Commandes Groupées</span>
+          <div className="bg-[#1C1716] text-white rounded-[2rem] p-7 sm:p-11 shadow-2xl border border-[#D49A35]/30 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="absolute -right-24 -top-24 w-72 h-72 bg-[#9F1239]/25 rounded-full blur-3xl pointer-events-none" />
+            <div className="space-y-4 max-w-xl text-center md:text-left relative z-10">
+              <div className="inline-flex items-center gap-2 bg-[#D49A35]/15 border border-[#D49A35]/40 text-[#E5B85C] px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.14em]">
+                <Sparkles className="w-3.5 h-3.5 text-[#E5B85C]" />
+                <span>Sélection VIP • Commandes Groupées</span>
               </div>
               <h2 className="text-2xl sm:text-4xl font-black font-serif leading-tight">
-                Ventes en Groupe : Profitez de prix réduits à date fixe
+                Ventes en Groupe : Tarifs grossistes à date fixe
               </h2>
               <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
-                Rejoignez nos commandes groupées sélectionnées par Christaline Shop ! Chaque article a une <strong>quantité minimum</strong> et une <strong>date précise de passage de commande</strong>. Économisez jusqu'à 50% sur vos articles préférés.
+                Rejoignez nos commandes groupées sélectionnées par Christaline Shop. Chaque article dispose d&apos;une <strong className="text-white">quantité minimum</strong> et d&apos;une <strong className="text-white">date garantie de commande</strong>.
               </p>
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1 text-xs text-stone-400">
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Tarif grossiste dès 1 pièce</span>
-                <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5 text-amber-400" /> Date de commande garantie</span>
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-1 text-xs text-stone-300">
+                <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Tarif réduit dès 1 pièce</span>
+                <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 text-[#E5B85C]" /> Date d&apos;expédition garantie</span>
               </div>
             </div>
 
-            <div className="shrink-0 flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+            <div className="shrink-0 w-full md:w-auto relative z-10">
               <Link
                 href="/ventes-groupees"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white font-black px-7 py-4 rounded-2xl text-sm shadow-lg shadow-rose-950 transition-all hover:scale-102"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-[#D49A35] to-[#B47B1D] hover:from-[#E5B85C] hover:to-[#C58A1E] text-[#161211] font-black px-7 py-4 rounded-full text-sm shadow-lg transition-all hover:scale-102"
               >
                 <Users className="w-4 h-4" />
-                <span>Voir les Ventes en Groupe</span>
-                <ArrowRight className="w-4 h-4 ml-1" />
+                <span>Découvrir les Ventes Groupées</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
         </section>
 
         {/* ============================================================ */}
-        {/* CATÉGORIES POPULAIRES (DU FLYER) */}
+        {/* CATÉGORIES PHARES */}
         {/* ============================================================ */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3.5 py-1.5 rounded-full border border-rose-200 inline-block">
-              Tous vos articles préférés
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9F1239] bg-white px-4 py-1.5 rounded-full border border-[#EAE1DA] inline-block shadow-2xs">
+              Sélections Tendances
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-stone-900 font-serif">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#1C1716] font-serif">
               Ce que vous pouvez commander
             </h2>
             <p className="text-stone-600 text-sm max-w-lg mx-auto">
-              Repéré sur Shein, Temu ou ailleurs ? Envoyez-nous le lien et nous nous chargeons du reste !
+              Repéré sur Shein, Temu ou ailleurs ? Envoyez-nous simplement le lien et nous nous occupons de tout.
             </p>
           </div>
 
@@ -341,14 +344,14 @@ export default function Home() {
             {categories.map((cat, idx) => (
               <div
                 key={idx}
-                className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs hover:border-rose-400 hover:shadow-md transition-all text-center space-y-3 flex flex-col justify-between group"
+                className="bg-white p-5 rounded-3xl border border-[#EAE1DA] shadow-2xs hover:border-[#9F1239]/50 hover:shadow-md transition-all text-center space-y-3 flex flex-col justify-between group"
               >
                 <div className="text-3xl group-hover:scale-110 transition-transform">{cat.icon}</div>
                 <div>
-                  <h3 className="font-bold text-stone-900 text-xs sm:text-sm">{cat.title}</h3>
+                  <h3 className="font-bold text-[#1C1716] text-xs sm:text-sm">{cat.title}</h3>
                   <p className="text-[11px] text-stone-500 mt-1 leading-tight">{cat.desc}</p>
                 </div>
-                <span className="text-[10px] font-bold text-rose-700 bg-rose-50 py-1 rounded-md">
+                <span className="text-[10px] font-bold text-[#9F1239] bg-[#FAF7F5] border border-[#EAE1DA] py-1 rounded-full">
                   {cat.tag}
                 </span>
               </div>
@@ -357,7 +360,7 @@ export default function Home() {
 
           <div className="text-center">
             <p className="text-xs text-stone-500 italic">
-              ... et bien plus encore ! (Bijoux, sacs, accessoires téléphonie, décoration, perruques, layettes...)
+              ... et bien plus encore : bijoux, sacs, accessoires téléphonie, décoration, perruques, layettes.
             </p>
           </div>
         </section>
@@ -365,18 +368,18 @@ export default function Home() {
         {/* ============================================================ */}
         {/* COMMENT ÇA MARCHE */}
         {/* ============================================================ */}
-        <section id="fonctionnement" className="bg-stone-50 py-16 border-y border-stone-200">
+        <section id="fonctionnement" className="bg-[#F4EFEA]/80 py-18 border-y border-[#EAE1DA]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             
             <div className="text-center space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-3.5 py-1.5 rounded-full border border-amber-200 inline-block">
-                Processus Simple & Transparent
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6E4506] bg-[#F3E6CE] px-4 py-1.5 rounded-full border border-[#D49A35]/40 inline-block">
+                Processus Simple &amp; Transparent
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-stone-900 font-serif">
-                Comment passer votre commande en 4 étapes
+              <h2 className="text-3xl sm:text-4xl font-black text-[#1C1716] font-serif">
+                Votre commande en 4 étapes
               </h2>
               <p className="text-stone-600 text-sm max-w-lg mx-auto">
-                De la sélection de vos articles jusqu'à la remise de votre colis au Bénin.
+                De la sélection de vos articles jusqu&apos;à la remise en main propre au Bénin.
               </p>
             </div>
 
@@ -384,12 +387,12 @@ export default function Home() {
               {steps.map((st, i) => (
                 <div 
                   key={i} 
-                  className="bg-white p-6 rounded-3xl border border-stone-200 shadow-xs relative space-y-4 hover:-translate-y-1 transition-transform"
+                  className="bg-white p-6 rounded-3xl border border-[#EAE1DA] shadow-2xs relative space-y-4 hover:-translate-y-1 transition-transform"
                 >
-                  <span className="text-4xl font-mono font-black text-rose-200 block">
+                  <span className="text-4xl font-serif font-black text-[#D49A35]/45 block">
                     {st.num}
                   </span>
-                  <h3 className="font-bold text-stone-900 text-base">
+                  <h3 className="font-bold text-[#1C1716] text-base">
                     {st.title}
                   </h3>
                   <p className="text-xs text-stone-600 leading-relaxed">
@@ -400,27 +403,27 @@ export default function Home() {
             </div>
 
             {/* Encadré Délais de livraison */}
-            <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-4xl mx-auto">
+            <div className="bg-gradient-to-r from-[#9F1239] via-[#881337] to-[#1C1716] rounded-[2rem] p-7 sm:p-9 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 max-w-4xl mx-auto border border-[#D49A35]/30">
               <div className="space-y-2 text-center md:text-left">
-                <div className="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full text-xs font-bold">
-                  <Truck className="w-4 h-4" />
-                  <span>MODES & DÉLAIS DE LIVRAISON AU BÉNIN</span>
+                <div className="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase text-[#F3E6CE]">
+                  <Truck className="w-3.5 h-3.5 text-[#E5B85C]" />
+                  <span>Modes &amp; Délais au Bénin</span>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-black">
+                <h3 className="text-2xl sm:text-3xl font-black font-serif">
                   Aérien : au plus 1 mois • Maritime : 2 à 3 mois
                 </h3>
-                <p className="text-xs text-white/90">
-                  Optez pour la voie aérienne pour vos commandes rapides ou la voie maritime pour vos colis volumineux et économiques.
+                <p className="text-xs text-stone-200">
+                  Choisissez la voie aérienne pour vos articles urgents ou la voie maritime pour vos colis volumineux.
                 </p>
               </div>
 
               <div className="shrink-0">
                 <a
                   href="#commander"
-                  className="inline-flex items-center gap-2 bg-white text-stone-900 hover:bg-rose-50 font-black px-6 py-3.5 rounded-2xl text-sm shadow-md transition-all hover:scale-105"
+                  className="inline-flex items-center gap-2 bg-white text-[#1C1716] hover:bg-[#FAF7F5] font-bold px-6 py-3.5 rounded-full text-sm shadow-md transition-all hover:scale-105"
                 >
                   <span>Commencer ma précommande</span>
-                  <ArrowRight className="w-4 h-4 text-rose-600" />
+                  <ArrowRight className="w-4 h-4 text-[#9F1239]" />
                 </a>
               </div>
             </div>
@@ -429,7 +432,7 @@ export default function Home() {
         </section>
 
         {/* ============================================================ */}
-        {/* FORMULAIRE DE PRÉCOMMANDE (CŒUR DE L'APPLICATION) */}
+        {/* FORMULAIRE DE PRÉCOMMANDE */}
         {/* ============================================================ */}
         <section id="commander" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
           <OrderForm />
@@ -440,22 +443,22 @@ export default function Home() {
         {/* ============================================================ */}
         <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-3.5 py-1.5 rounded-full border border-rose-200 inline-block">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9F1239] bg-white px-4 py-1.5 rounded-full border border-[#EAE1DA] inline-block">
               Foire Aux Questions
             </span>
-            <h2 className="text-3xl font-black text-stone-900 font-serif">
+            <h2 className="text-3xl font-black text-[#1C1716] font-serif">
               Questions Fréquentes
             </h2>
           </div>
 
           <div className="space-y-4">
             {faqs.map((f, i) => (
-              <div key={i} className="p-6 bg-white rounded-2xl border border-stone-200 shadow-xs space-y-2">
-                <h3 className="font-bold text-stone-900 text-sm sm:text-base flex items-center gap-2">
-                  <HelpCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <div key={i} className="p-6 bg-white rounded-3xl border border-[#EAE1DA] shadow-2xs space-y-2">
+                <h3 className="font-bold text-[#1C1716] text-sm sm:text-base flex items-center gap-2.5">
+                  <HelpCircle className="w-4 h-4 text-[#9F1239] shrink-0" />
                   <span>{f.q}</span>
                 </h3>
-                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed pl-6">
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed pl-6.5">
                   {f.a}
                 </p>
               </div>
@@ -463,22 +466,22 @@ export default function Home() {
           </div>
 
           {/* Contact WhatsApp Bannière */}
-          <div className="bg-emerald-50 rounded-3xl p-6 sm:p-8 border border-emerald-200 text-center space-y-4">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-600 text-white shadow-md">
+          <div className="bg-white rounded-[2rem] p-7 sm:p-10 border border-[#EAE1DA] shadow-md text-center space-y-4">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-700 text-white shadow-md">
               <MessageCircle className="w-7 h-7 fill-white" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-black text-stone-900 font-serif">
-              Besoin d'aide pour trouver un article ?
+            <h3 className="text-xl sm:text-2xl font-black text-[#1C1716] font-serif">
+              Besoin d&apos;assistance pour un article ?
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto">
-              Notre équipe vous répond sur WhatsApp 7j/7 pour vous assister dans le choix de vos articles et le suivi de vos colis.
+              Notre équipe vous répond sur WhatsApp 7j/7 pour vous accompagner dans le choix de vos articles et le suivi de vos colis.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={getWhatsAppDirectUrl(settings?.whatsappNumber || '0154072488', "Bonjour Christaline Shop, j'aimerais une assistance pour une commande")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-3.5 rounded-2xl text-sm shadow-md shadow-emerald-200 transition-all hover:scale-102 cursor-pointer"
+                className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-3.5 rounded-full text-sm shadow-md transition-all hover:scale-102 cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4 fill-white" />
                 <span>Discuter sur WhatsApp : <span className="font-mono">{settings?.whatsappNumber || '0154072488'}</span></span>
@@ -489,9 +492,9 @@ export default function Home() {
                   href={settings.whatsappGroupLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-teal-700 to-emerald-800 hover:from-teal-800 hover:to-emerald-900 text-white font-black px-6 py-3.5 rounded-2xl text-sm shadow-md shadow-teal-200 transition-all hover:scale-102 cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-[#1C1716] hover:bg-stone-800 text-[#F3E6CE] font-bold px-6 py-3.5 rounded-full text-sm shadow-md transition-all hover:scale-102 cursor-pointer"
                 >
-                  <Users className="w-4 h-4 text-emerald-300" />
+                  <Users className="w-4 h-4 text-[#E5B85C]" />
                   <span>Rejoindre la Communauté WhatsApp ↗</span>
                 </a>
               )}
@@ -511,7 +514,7 @@ export default function Home() {
             <div className="relative h-[80vh] w-full">
               <Image
                 src={settings?.homepageFlyerUrl || "/images/christaline-flyer.jpg"}
-                alt="Christaline Shop Flyer Grand Format"
+                alt="Christaline Shop Affiche Grand Format"
                 fill
                 className="object-contain"
                 unoptimized
@@ -520,7 +523,7 @@ export default function Home() {
             <div className="p-3 text-center">
               <button
                 onClick={() => setShowFlyerModal(false)}
-                className="px-6 py-2 rounded-xl bg-stone-900 text-white font-bold text-xs"
+                className="px-6 py-2.5 rounded-full bg-[#1C1716] text-white font-bold text-xs cursor-pointer"
               >
                 Fermer
               </button>

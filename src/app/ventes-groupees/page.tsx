@@ -254,42 +254,42 @@ export default function VentesGroupeesPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F5]">
       <Navbar />
 
       <main className="flex-1 pb-20 space-y-12">
 
         {/* HERO SECTION VENTES EN GROUPE */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-stone-900 via-stone-850 to-stone-900 text-white pt-12 pb-16 px-4 sm:px-6 lg:px-8 border-b-4 border-rose-500">
+        <section className="relative overflow-hidden bg-[#1C1716] text-white pt-12 pb-16 px-4 sm:px-6 lg:px-8 border-b-2 border-[#D49A35]/40">
           
           <div className="max-w-7xl mx-auto relative z-10 text-center space-y-6">
-            <div className="inline-flex items-center gap-2 bg-rose-500/20 border border-rose-500/40 text-rose-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-md">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>ÉCONOMISEZ JUSQU'À -50% • CHRISTALINE SHOP BÉNIN</span>
+            <div className="inline-flex items-center gap-2 bg-[#D49A35]/15 border border-[#D49A35]/40 text-[#E5B85C] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-md">
+              <Sparkles className="w-4 h-4 text-[#E5B85C]" />
+              <span>ÉCONOMISEZ JUSQU&apos;À -50% • CHRISTALINE SHOP BÉNIN</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black font-serif tracking-tight max-w-4xl mx-auto leading-tight">
-              Ventes en Groupe & <br className="hidden sm:inline" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-pink-300 to-amber-300">
-                Commandes Groupées
+              Ventes en Groupe &amp; <br className="hidden sm:inline" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F3E6CE] via-[#E5B85C] to-[#D49A35]">
+                Commandes Groupées VIP
               </span>
             </h1>
 
             <p className="text-stone-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-              Ensemble, obtenons les prix les plus bas chez les fournisseurs internationaux ! L'administrateur sélectionne les articles vedettes, fixe une <strong>quantité minimum</strong> et la <strong>date exacte où la commande sera passée</strong>.
+              Ensemble, obtenons les prix les plus bas chez les fournisseurs internationaux. La maison Christaline sélectionne les articles vedettes, fixe une <strong className="text-white">quantité minimum</strong> et la <strong className="text-white">date exacte de commande</strong>.
             </p>
 
             {/* Badges d'avantages */}
-            <div className="flex flex-wrap items-center justify-center gap-4 pt-2 text-xs font-bold text-stone-200">
-              <div className="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-xs border border-white/10">
-                <Users className="w-4 h-4 text-rose-400" />
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs font-bold text-stone-200">
+              <div className="flex items-center gap-2 bg-white/8 px-4 py-2 rounded-full backdrop-blur-xs border border-white/10">
+                <Users className="w-4 h-4 text-[#E5B85C]" />
                 <span>Tarif grossiste dès 1 pièce</span>
               </div>
-              <div className="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-xs border border-white/10">
-                <Calendar className="w-4 h-4 text-amber-400" />
+              <div className="flex items-center gap-2 bg-white/8 px-4 py-2 rounded-full backdrop-blur-xs border border-white/10">
+                <Calendar className="w-4 h-4 text-[#E5B85C]" />
                 <span>Date de commande transparente</span>
               </div>
-              <div className="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-xs border border-white/10">
+              <div className="flex items-center gap-2 bg-white/8 px-4 py-2 rounded-full backdrop-blur-xs border border-white/10">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 <span>Paiement sécurisé Mobile Money Bénin</span>
               </div>
@@ -299,7 +299,7 @@ export default function VentesGroupeesPage() {
 
         {/* BARRE D'ACTION, RECHERCHE & FILTRES */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="bg-white p-4 sm:p-6 rounded-3xl shadow-xs border border-stone-200 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="luxury-card p-4 sm:p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-4">
             
             {/* Barre de recherche */}
             <div className="relative w-full md:w-80">
@@ -309,18 +309,18 @@ export default function VentesGroupeesPage() {
                 placeholder="Rechercher un article..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm focus:border-rose-500 outline-hidden"
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#FAF7F5] border border-[#EAE1DA] text-xs sm:text-sm focus:border-[#9F1239] outline-hidden"
               />
             </div>
 
-            {/* Filtres par statut (défilement horizontal fluide sur mobile) */}
+            {/* Filtres par statut */}
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 w-full md:w-auto max-w-full">
               <button
                 onClick={() => setFilter('all')}
-                className={`px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
                   filter === 'all'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                    ? 'bg-[#9F1239] text-white shadow-xs'
+                    : 'bg-[#FAF7F5] text-stone-700 border border-[#EAE1DA] hover:bg-[#F4EFEA]'
                 }`}
               >
                 Toutes ({groupBuys.length})
@@ -328,10 +328,10 @@ export default function VentesGroupeesPage() {
 
               <button
                 onClick={() => setFilter('open')}
-                className={`px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
                   filter === 'open'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                    ? 'bg-[#9F1239] text-white shadow-xs'
+                    : 'bg-[#FAF7F5] text-stone-700 border border-[#EAE1DA] hover:bg-[#F4EFEA]'
                 }`}
               >
                 En cours ({groupBuys.filter(g => g.status === 'open').length})
