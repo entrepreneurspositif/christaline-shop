@@ -44,7 +44,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-stone-400 text-sm leading-relaxed">
-              Votre maison de confiance pour précommander facilement sur <strong className="text-stone-200">SHEIN</strong>, <strong className="text-stone-200">TEMU</strong> et vos boutiques internationales préférées au Bénin.
+              Votre plateforme de confiance pour importer facilement depuis la <strong className="text-stone-200">Chine</strong> (1688, Alibaba, Shein, Temu), la <strong className="text-stone-200">France</strong> (Zara, Amazon, Sephora), la <strong className="text-stone-200">Turquie</strong> (Trendyol) et le reste du monde.
             </p>
             <div className="bg-[#211B19] p-4 rounded-2xl border border-[#D49A35]/20 text-xs text-[#F3E6CE] flex items-start gap-2.5">
               <Heart className="w-4 h-4 text-[#D49A35] shrink-0 mt-0.5" />
@@ -108,13 +108,13 @@ export default function Footer() {
           {/* Colonne 3 : Plateformes & Catégories */}
           <div className="space-y-4">
             <h3 className="text-white font-serif font-bold text-base tracking-wide border-l-2 border-[#D49A35] pl-3">
-              Plateformes &amp; Collections
+              Origines &amp; Plateformes
             </h3>
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="bg-[#211B19] text-white px-3 py-1 rounded-full border border-stone-700 font-semibold">SHEIN</span>
-              <span className="bg-[#211B19] text-[#E5B85C] px-3 py-1 rounded-full border border-stone-700 font-semibold">TEMU</span>
-              <span className="bg-[#211B19] text-rose-300 px-3 py-1 rounded-full border border-stone-700 font-semibold">AliExpress</span>
-              <span className="bg-[#211B19] text-stone-300 px-3 py-1 rounded-full border border-stone-700 font-semibold">Autres</span>
+              <span className="bg-[#211B19] text-white px-3 py-1 rounded-full border border-stone-700 font-semibold">🇨🇳 Chine (1688, Shein, Temu)</span>
+              <span className="bg-[#211B19] text-[#E5B85C] px-3 py-1 rounded-full border border-stone-700 font-semibold">🇫🇷 France (Zara, Amazon)</span>
+              <span className="bg-[#211B19] text-rose-300 px-3 py-1 rounded-full border border-stone-700 font-semibold">🇹🇷 Turquie (Trendyol)</span>
+              <span className="bg-[#211B19] text-stone-300 px-3 py-1 rounded-full border border-stone-700 font-semibold">🌍 USA &amp; Dubaï</span>
             </div>
             <p className="text-stone-400 text-xs leading-relaxed">
               Robes de soirée, costumes de mariage, chaussures habillées, maquillage &amp; pinceaux, vestes &amp; doudounes, joggings molletonnés, sacs et accessoires.

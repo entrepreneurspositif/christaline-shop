@@ -328,13 +328,13 @@ export default function OrderForm() {
       <div className="border-b border-[#EAE1DA] pb-6">
         <div className="inline-flex items-center gap-2 text-[#9F1239] bg-[#FAF7F5] px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.12em] mb-3 border border-[#EAE1DA]">
           <Sparkles className="w-3.5 h-3.5 text-[#B47B1D]" />
-          Précommandes Sécurisées • Bénin
+          Import Chine • France • Turquie • Monde
         </div>
         <h2 className="text-2xl sm:text-3xl font-black text-[#1C1716] font-serif">
-          Ajoutez vos articles Shein, Temu &amp; autres
+          Commandez sur vos sites chinois, français, turcs &amp; autres
         </h2>
         <p className="text-stone-600 text-sm mt-1">
-          Collez le lien de chaque article. Notre maison calcule le montant total en FCFA et s&apos;occupe de l&apos;achat et de l&apos;expédition vers le Bénin.
+          Collez le lien de chaque article (1688, Alibaba, Shein, Temu, Zara, Amazon, Trendyol...). Nous calculons votre devis tout compris en FCFA.
         </p>
       </div>
 
@@ -515,7 +515,7 @@ export default function OrderForm() {
               2. Vos Articles Choisi(s)
             </h3>
             <p className="text-xs text-stone-500">
-              Ajoutez les liens de vos articles choisis sur Shein, Temu ou autres plateformes.
+              Ajoutez les liens de vos articles depuis la Chine, la France, la Turquie ou toute autre plateforme.
             </p>
           </div>
           <span className="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full border border-amber-300">
@@ -688,6 +688,8 @@ export default function OrderForm() {
                     >
                       <option value="EUR">EUR (€)</option>
                       <option value="USD">USD ($)</option>
+                      <option value="CNY">CNY (¥ Yuan)</option>
+                      <option value="TRY">TRY (₺ Turquie)</option>
                       <option value="CFA">FCFA</option>
                     </select>
                   </div>

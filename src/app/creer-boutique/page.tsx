@@ -122,10 +122,10 @@ export default function CreerBoutiquePage() {
             <span>Plateforme SaaS • 7 Jours d&apos;Essai Gratuit</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-[#1C1716] font-serif">
-            Lancez votre propre boutique de précommandes
+            Lancez votre plateforme d&apos;importation (Chine, France, Turquie...)
           </h1>
           <p className="text-stone-600 text-sm sm:text-base max-w-2xl mx-auto">
-            Obtenez en 30 secondes votre espace client personnalisé, votre gestionnaire de devis en FCFA, vos ventes groupées et votre suivi de colis sous votre propre marque.
+            Importateur, personal shopper ou vendeur sur les sites chinois, français, turcs ou américains ? Créez en 30 secondes votre espace client, vos devis en FCFA, vos ventes groupées et votre suivi colis sous votre propre marque.
           </p>
         </div>
 
@@ -361,7 +361,7 @@ export default function CreerBoutiquePage() {
                   Inclus dans votre espace SaaS
                 </div>
                 <h3 className="text-2xl font-black font-serif">
-                  Tout pour gérer vos précommandes Shein &amp; Temu
+                  Tout pour gérer vos importations Chine, France, Turquie &amp; Monde
                 </h3>
                 <ul className="space-y-3 text-xs text-stone-300">
                   <li className="flex items-start gap-2.5">

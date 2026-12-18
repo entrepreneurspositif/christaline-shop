@@ -20,9 +20,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Christaline Shop • Maison de Précommandes Shein & Temu au Bénin",
-  description: "Passez vos commandes sur Shein et Temu facilement au Bénin. Obtenez votre ticket officiel, consultez votre devis en FCFA et suivez votre colis en temps réel. Voie aérienne (au plus 1 mois) ou maritime (2 à 3 mois). WhatsApp : 0154072488.",
-  keywords: ["Christaline Shop", "Shein Bénin", "Temu Bénin", "précommande", "devis", "suivi colis", "Cotonou", "Bénin", "Calavi", "Mobile Money"],
+  title: "Christaline Shop • Importation Chine, France, Turquie & Monde | Devis & SaaS",
+  description: "Commandez et importez facilement depuis la Chine (Shein, Temu, 1688, Alibaba), la France (Zara, Amazon, Sephora), la Turquie (Trendyol) et ailleurs. Devis en FCFA, suivi colis en direct et espace SaaS pour importateurs.",
+  keywords: ["importation Bénin", "Chine Bénin", "France Bénin", "Turquie Bénin", "1688", "Alibaba", "Shein", "Temu", "Trendyol", "Zara", "précommande", "devis FCFA", "suivi colis", "SaaS import"],
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },

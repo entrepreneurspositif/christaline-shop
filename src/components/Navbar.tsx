@@ -57,10 +57,10 @@ export default function Navbar() {
           <div className="flex items-center gap-2 font-medium truncate">
             <Truck className="w-3.5 h-3.5 text-[#D49A35] shrink-0" />
             <span className="truncate tracking-wide">
-              Bénin : <strong className="text-white font-semibold">Aérien ≤ 1 mois</strong> <span className="text-[#D49A35]/70 mx-1">•</span> <strong className="text-white font-semibold">Maritime 2-3 mois</strong>
+              Import <strong className="text-white font-semibold">Chine • France • Turquie</strong> <span className="text-[#D49A35]/70 mx-1">|</span> Aérien ≤ 1 mois • Mer 2-3 mois
             </span>
             <span className="hidden md:inline text-[#D49A35] font-semibold tracking-widest text-[10px] uppercase ml-2">
-              • Shein &amp; Temu Officiel
+              • Plateforme SaaS
             </span>
           </div>
 
@@ -106,8 +106,8 @@ export default function Navbar() {
                   SHOP
                 </span>
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-500 tracking-[0.14em] uppercase mt-1 truncate max-w-[175px] sm:max-w-none">
-                Maison de Précommandes • Bénin
+              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-500 tracking-[0.12em] uppercase mt-1 truncate max-w-[185px] sm:max-w-none">
+                Import Chine • France • Turquie
               </span>
             </div>
           </Link>

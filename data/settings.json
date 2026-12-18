@@ -48,21 +48,48 @@
       "enabled": true
     },
     {
+      "id": "1688",
+      "name": "1688 / Taobao (Chine)",
+      "logoText": "🇨🇳 1688",
+      "bg": "bg-amber-600 text-white",
+      "border": "border-amber-600",
+      "color": "text-amber-700",
+      "enabled": true
+    },
+    {
       "id": "alibaba",
-      "name": "Alibaba",
-      "logoText": "ALIBABA",
-      "bg": "bg-orange-500 text-white",
-      "border": "border-orange-500",
+      "name": "Alibaba (Chine)",
+      "logoText": "🇨🇳 ALIBABA",
+      "bg": "bg-orange-600 text-white",
+      "border": "border-orange-600",
       "color": "text-orange-600",
-      "enabled": false
+      "enabled": true
+    },
+    {
+      "id": "france",
+      "name": "France / Europe (Zara, Amazon...)",
+      "logoText": "🇫🇷 FRANCE",
+      "bg": "bg-blue-700 text-white",
+      "border": "border-blue-700",
+      "color": "text-blue-700",
+      "enabled": true
+    },
+    {
+      "id": "turquie",
+      "name": "Turquie (Trendyol, Istanbul...)",
+      "logoText": "🇹🇷 TURQUIE",
+      "bg": "bg-red-700 text-white",
+      "border": "border-red-700",
+      "color": "text-red-700",
+      "enabled": true
     },
     {
       "id": "autre",
-      "name": "Autre plateforme",
-      "logoText": "AUTRE",
-      "bg": "bg-rose-500 text-white",
-      "border": "border-rose-400",
-      "color": "text-rose-600",
+      "name": "Autre site / Grossiste",
+      "logoText": "🌍 AUTRE",
+      "bg": "bg-rose-700 text-white",
+      "border": "border-rose-600",
+      "color": "text-rose-700",
       "enabled": true
     }
   ],
