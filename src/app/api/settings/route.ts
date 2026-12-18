@@ -10,11 +10,14 @@ import {
 } from '@/lib/security';
 import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
+import { DEFAULT_TENANT_ID } from '@/lib/tenantsServer';
+
 export async function GET() {
   try {
     const tenantId = await resolveCurrentTenantSlug();
     const settings = await getSettingsAsync(tenantId);
     const session = await getVerifiedSession();
+    const isPlatformRoot = tenantId === DEFAULT_TENANT_ID;
 
     // Ne jamais exposer les identifiants secrets Telegram aux visiteurs publics
     if (!session) {
@@ -26,10 +29,10 @@ export async function GET() {
           chatId: ''
         }
       };
-      return NextResponse.json({ success: true, settings: publicSettings });
+      return NextResponse.json({ success: true, settings: publicSettings, isPlatformRoot, tenantSlug: tenantId });
     }
 
-    return NextResponse.json({ success: true, settings });
+    return NextResponse.json({ success: true, settings, isPlatformRoot, tenantSlug: tenantId });
   } catch (error) {
     console.error('Error fetching settings:', error);
     return NextResponse.json({ success: false, error: 'Erreur paramètres' }, { status: 500 });
@@ -72,6 +75,7 @@ export async function POST(request: Request) {
       whatsappNumber: body.whatsappNumber !== undefined ? sanitizeString(body.whatsappNumber, 30) : current.whatsappNumber,
       whatsappGroupLink: body.whatsappGroupLink !== undefined ? sanitizeSafeUrl(body.whatsappGroupLink) : current.whatsappGroupLink,
       homepageFlyerUrl: flyerUrl,
+      pricingConfig: body.pricingConfig || current.pricingConfig,
       paymentInstructions: {
         ...current.paymentInstructions,
         ...(body.paymentInstructions || {})

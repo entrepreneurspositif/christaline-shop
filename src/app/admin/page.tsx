@@ -15,7 +15,7 @@ import {
   GroupBuyParticipant,
   GroupBuyStatus
 } from '@/lib/types';
-import { AppSettings, PaymentAccount, StorePlatform } from '@/lib/settings';
+import { AppSettings, PaymentAccount, StorePlatform, DEFAULT_PRICING_CONFIG } from '@/lib/settings';
 import { 
   ShieldCheck, 
   Lock, 
@@ -2179,7 +2179,7 @@ export default function AdminPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-base sm:text-lg font-black tracking-tight text-white">
-                        Application Mobile Android • Christaline Admin
+                        Application Mobile Android • KargoSpace Admin
                       </h3>
                       <span className="text-[10px] font-bold bg-rose-500/30 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full">
                         APK v1.0
@@ -2396,6 +2396,173 @@ export default function AdminPage() {
                 </div>
               </div>
             </div>
+
+            {/* ============================================================ */}
+            {/* SECTION : IDENTITÉ & GRILLE TARIFAIRE (PRICING CONFIG)       */}
+            {/* ============================================================ */}
+            {(() => {
+              const pc = settings.pricingConfig || DEFAULT_PRICING_CONFIG;
+              const updatePricing = (patch: Partial<typeof pc>) => {
+                setSettings({
+                  ...settings,
+                  pricingConfig: { ...pc, ...patch }
+                });
+              };
+              const updateRate = (currency: 'EUR' | 'USD' | 'CNY' | 'TRY', val: number) => {
+                setSettings({
+                  ...settings,
+                  pricingConfig: {
+                    ...pc,
+                    exchangeRates: { ...pc.exchangeRates, [currency]: val }
+                  }
+                });
+              };
+              return (
+                <div className="space-y-6 bg-gradient-to-br from-amber-50/70 via-stone-50 to-rose-50/40 p-5 sm:p-7 rounded-3xl border border-amber-200/90 shadow-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-200/70 pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2 rounded-xl bg-amber-600 text-white shadow-xs">
+                        <DollarSign className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-extrabold text-stone-900 text-base">
+                          Identité, Grille Tarifaire &amp; Taux de Change
+                        </h3>
+                        <p className="text-xs text-stone-500">
+                          Configurez votre nom d&apos;enseigne, vos tarifs de fret (kg / CBM), vos commissions et vos taux de change pour vos clients.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => saveSettingsToServer(settings)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>{settingsSuccess ? 'Tarifs enregistrés !' : 'Enregistrer les tarifs'}</span>
+                    </button>
+                  </div>
+
+                  {/* Nom de l'espace */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Nom de votre enseigne / espace
+                      </label>
+                      <input
+                        type="text"
+                        value={settings.storeName || ''}
+                        onChange={(e) => setSettings({ ...settings, storeName: e.target.value })}
+                        placeholder="Ex: AfroCargo Express"
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-900 focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Ville / Hub principal de réception
+                      </label>
+                      <input
+                        type="text"
+                        value={settings.defaultCity || ''}
+                        onChange={(e) => setSettings({ ...settings, defaultCity: e.target.value })}
+                        placeholder="Ex: Cotonou"
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-bold text-stone-900 focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Tarifs de Fret & Commissions */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 border-t border-amber-100">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Fret Aérien (FCFA / kg)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={pc.airRatePerKgCFA}
+                        onChange={(e) => updatePricing({ airRatePerKgCFA: Number(e.target.value) || 0 })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-mono font-bold text-stone-900 focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Fret Maritime (FCFA / CBM)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={pc.seaRatePerCbmCFA}
+                        onChange={(e) => updatePricing({ seaRatePerCbmCFA: Number(e.target.value) || 0 })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-mono font-bold text-stone-900 focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Commission d&apos;achat (%)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.5}
+                        value={pc.commissionPercent}
+                        onChange={(e) => updatePricing({ commissionPercent: Number(e.target.value) || 0 })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-mono font-bold text-stone-900 focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Acompte requis (%)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={pc.defaultDepositPercent}
+                        onChange={(e) => updatePricing({ defaultDepositPercent: Number(e.target.value) || 0 })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-mono font-bold text-stone-900 focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Frais de dossier min (FCFA)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={pc.minServiceFeeCFA}
+                        onChange={(e) => updatePricing({ minServiceFeeCFA: Number(e.target.value) || 0 })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-mono font-bold text-stone-900 focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Taux de Change */}
+                  <div className="space-y-3 pt-2 border-t border-amber-100">
+                    <label className="block text-xs font-bold text-stone-800 uppercase tracking-wider">
+                      Taux de change appliqués (en FCFA pour 1 devise)
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {(['EUR', 'USD', 'CNY', 'TRY'] as const).map((cur) => (
+                        <div key={cur} className="bg-white p-3 rounded-2xl border border-amber-200 space-y-1">
+                          <span className="text-[11px] font-black text-amber-800 uppercase tracking-wider block">
+                            1 {cur} = (FCFA)
+                          </span>
+                          <input
+                            type="number"
+                            min={1}
+                            value={pc.exchangeRates?.[cur] ?? DEFAULT_PRICING_CONFIG.exchangeRates[cur]}
+                            onChange={(e) => updateRate(cur, Number(e.target.value) || 0)}
+                            className="w-full px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-sm font-mono font-bold text-stone-900 focus:ring-2 focus:ring-amber-500"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* ============================================================ */}
             {/* SECTION : AFFICHE OFFICIELLE DE LA PAGE D'ACCUEIL (FLYER) */}

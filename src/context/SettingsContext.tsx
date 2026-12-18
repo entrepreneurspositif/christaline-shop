@@ -118,6 +118,8 @@ const FALLBACK_SETTINGS: AppSettings = {
 
 interface SettingsContextType {
   settings: AppSettings;
+  isPlatformRoot: boolean;
+  tenantSlug: string;
   loading: boolean;
   refreshSettings: () => Promise<void>;
   updateSettings: (newSettings: AppSettings) => void;
@@ -125,6 +127,8 @@ interface SettingsContextType {
 
 const SettingsContext = createContext<SettingsContextType>({
   settings: FALLBACK_SETTINGS,
+  isPlatformRoot: true,
+  tenantSlug: 'christaline',
   loading: false,
   refreshSettings: async () => {},
   updateSettings: () => {}
@@ -132,6 +136,8 @@ const SettingsContext = createContext<SettingsContextType>({
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(FALLBACK_SETTINGS);
+  const [isPlatformRoot, setIsPlatformRoot] = useState<boolean>(true);
+  const [tenantSlug, setTenantSlug] = useState<string>('christaline');
   const [loading, setLoading] = useState<boolean>(true);
 
   const fetchSettings = useCallback(async () => {
@@ -141,6 +147,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         if (data.success && data.settings) {
           setSettings(data.settings);
+          if (typeof data.isPlatformRoot === 'boolean') setIsPlatformRoot(data.isPlatformRoot);
+          if (data.tenantSlug) setTenantSlug(data.tenantSlug);
         }
       }
     } catch (err) {
@@ -159,7 +167,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <SettingsContext.Provider value={{ settings, loading, refreshSettings: fetchSettings, updateSettings }}>
+    <SettingsContext.Provider value={{ settings, isPlatformRoot, tenantSlug, loading, refreshSettings: fetchSettings, updateSettings }}>
       {children}
     </SettingsContext.Provider>
   );

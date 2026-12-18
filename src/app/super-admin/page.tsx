@@ -462,7 +462,7 @@ export default function SuperAdminPage() {
               Espace Super Administrateur
             </span>
             <h1 className="text-2xl font-black font-serif text-white">
-              Christaline Shop Bénin
+              KargoSpace SaaS
             </h1>
             <p className="text-xs text-stone-400">
               Contrôle des abonnements mensuels admin et passerelle FeexPay

@@ -46,6 +46,20 @@ export interface MarketingConfig {
   };
 }
 
+export interface PricingConfig {
+  airRatePerKgCFA: number;
+  seaRatePerCbmCFA: number;
+  commissionPercent: number;
+  defaultDepositPercent: number;
+  minServiceFeeCFA: number;
+  exchangeRates: {
+    EUR: number;
+    USD: number;
+    CNY: number;
+    TRY: number;
+  };
+}
+
 export interface AppSettings {
   storeName: string;
   phone: string;
@@ -59,6 +73,7 @@ export interface AppSettings {
   homepageFlyerUrl?: string;
   telegram: TelegramConfig;
   marketing: MarketingConfig;
+  pricingConfig?: PricingConfig;
   paymentInstructions: {
     title: string;
     instructionsText: string;
@@ -67,9 +82,24 @@ export interface AppSettings {
   };
 }
 
+export const DEFAULT_PRICING_CONFIG: PricingConfig = {
+  airRatePerKgCFA: 8500,
+  seaRatePerCbmCFA: 250000,
+  commissionPercent: 10,
+  defaultDepositPercent: 60,
+  minServiceFeeCFA: 1000,
+  exchangeRates: {
+    EUR: 660,
+    USD: 620,
+    CNY: 90,
+    TRY: 20
+  }
+};
+
 export const DEFAULT_SETTINGS: AppSettings = {
-  storeName: 'Christaline Shop',
+  storeName: 'KargoSpace',
   homepageFlyerUrl: '/images/christaline-flyer.jpg',
+  pricingConfig: DEFAULT_PRICING_CONFIG,
   phone: '0154072488',
   whatsappNumber: '2290154072488',
   whatsappGroupLink: '',

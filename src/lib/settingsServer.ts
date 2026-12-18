@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { AppSettings, DEFAULT_SETTINGS } from './settings';
+import { AppSettings, DEFAULT_SETTINGS, DEFAULT_PRICING_CONFIG } from './settings';
 import { getDatabase } from './mongodb';
 import { DEFAULT_TENANT_ID } from './tenantsServer';
 
@@ -60,6 +60,14 @@ function normalizeSettings(parsed: any): AppSettings {
     paymentInstructions: {
       ...DEFAULT_SETTINGS.paymentInstructions,
       ...(parsed.paymentInstructions || {})
+    },
+    pricingConfig: {
+      ...DEFAULT_PRICING_CONFIG,
+      ...(parsed.pricingConfig || {}),
+      exchangeRates: {
+        ...DEFAULT_PRICING_CONFIG.exchangeRates,
+        ...(parsed.pricingConfig?.exchangeRates || {})
+      }
     }
   };
 }

@@ -97,16 +97,16 @@ export default function CreerBoutiquePage() {
   };
 
   const getStorePreviewHost = (s: string) => {
-    if (typeof window === 'undefined') return `${s || 'votre-boutique'}.christalineshop.com`;
+    if (typeof window === 'undefined') return `${s || 'votre-espace'}.kargospace.app`;
     const host = window.location.host;
     if (host.includes('localhost')) {
-      return `${s || 'votre-boutique'}.${host}`;
+      return `${s || 'votre-espace'}.${host}`;
     }
     if (host.endsWith('.vercel.app')) {
-      return `${host}/s/${s || 'votre-boutique'}`;
+      return `${host}/s/${s || 'votre-espace'}`;
     }
     const cleanRoot = host.replace(/^www\./, '');
-    return `${s || 'votre-boutique'}.${cleanRoot}`;
+    return `${s || 'votre-espace'}.${cleanRoot}`;
   };
 
   return (

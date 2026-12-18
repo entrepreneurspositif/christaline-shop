@@ -20,9 +20,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Christaline Shop • Importation Chine, France, Turquie & Monde | Devis & SaaS",
-  description: "Commandez et importez facilement depuis la Chine (Shein, Temu, 1688, Alibaba), la France (Zara, Amazon, Sephora), la Turquie (Trendyol) et ailleurs. Devis en FCFA, suivi colis en direct et espace SaaS pour importateurs.",
-  keywords: ["importation Bénin", "Chine Bénin", "France Bénin", "Turquie Bénin", "1688", "Alibaba", "Shein", "Temu", "Trendyol", "Zara", "précommande", "devis FCFA", "suivi colis", "SaaS import"],
+  title: "KargoSpace • Plateforme SaaS Importateurs & Gestion de Tarifs (Chine, France, Turquie)",
+  description: "Créez votre propre espace de gestion d'importation clé en main : gérez vos tarifs (aérien, maritime, devises, marges), vos devis en FCFA, vos ventes groupées et le suivi de colis pour vos clients.",
+  keywords: ["KargoSpace", "SaaS import", "importation Chine", "importation France", "importation Turquie", "personal shopper", "transitaire", "devis FCFA", "gestion tarifs", "suivi colis"],
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
