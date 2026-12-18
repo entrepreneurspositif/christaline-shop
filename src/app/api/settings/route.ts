@@ -8,10 +8,12 @@ import {
   sanitizeString,
   isValidPixelId
 } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 export async function GET() {
   try {
-    const settings = await getSettingsAsync();
+    const tenantId = await resolveCurrentTenantSlug();
+    const settings = await getSettingsAsync(tenantId);
     const session = await getVerifiedSession();
 
     // Ne jamais exposer les identifiants secrets Telegram aux visiteurs publics
@@ -38,9 +40,10 @@ export async function POST(request: Request) {
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const body = await request.json() as Partial<AppSettings>;
-    const current = await getSettingsAsync();
+    const current = await getSettingsAsync(tenantId);
 
     // Valider les pixels marketing contre toute injection
     const fbPixelId = sanitizeString(body.marketing?.facebookPixel?.pixelId ?? current.marketing?.facebookPixel?.pixelId, 64);
@@ -95,7 +98,7 @@ export async function POST(request: Request) {
         }
       }
     };
-    await saveSettingsAsync(updated);
+    await saveSettingsAsync(updated, tenantId);
     return NextResponse.json({ success: true, settings: updated });
   } catch (error) {
     console.error('Error saving settings:', error);

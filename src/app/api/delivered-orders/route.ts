@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getAllDeliveredOrders, createDeliveredOrder, resetToDefaultDeliveredOrders } from '@/lib/deliveredOrdersStorage';
 import { requireAdminSession, sanitizeString, sanitizeSafeUrl } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 export async function GET() {
   try {
-    const orders = await getAllDeliveredOrders();
+    const tenantId = await resolveCurrentTenantSlug();
+    const orders = await getAllDeliveredOrders(tenantId);
     return NextResponse.json({ success: true, orders });
   } catch (error: any) {
     console.error('Erreur GET /api/delivered-orders:', error);
@@ -16,11 +18,12 @@ export async function POST(request: Request) {
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const body = await request.json();
 
     if (body.action === 'reset_default') {
-      const orders = await resetToDefaultDeliveredOrders();
+      const orders = await resetToDefaultDeliveredOrders(tenantId);
       return NextResponse.json({ success: true, message: 'Réinitialisé aux exemples d’origine', orders });
     }
 
@@ -52,7 +55,7 @@ export async function POST(request: Request) {
       imageUrl,
       ticketId: sanitizeString(body?.ticketId, 30) ? sanitizeString(body.ticketId, 30).toUpperCase() : `CS-${Math.floor(100000 + Math.random() * 900000)}`,
       verified: true
-    });
+    }, tenantId);
 
     return NextResponse.json({ 
       success: true, 

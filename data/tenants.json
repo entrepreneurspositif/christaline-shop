@@ -1,0 +1,18 @@
+[
+  {
+    "id": "christaline",
+    "slug": "christaline",
+    "name": "Christaline Shop",
+    "ownerName": "Administration Christaline",
+    "ownerEmail": "contact@christalineshop.com",
+    "ownerPhone": "0154072488",
+    "adminPassword": "CS-KHKJ4U",
+    "plan": "expired",
+    "trialEndsAt": "2026-10-20T00:00:00.000Z",
+    "subscriptionExpiresAt": "2026-10-20T00:00:00.000Z",
+    "monthlyFeeCFA": 1500,
+    "subscriptionDurationDays": 7,
+    "createdAt": "2026-12-18T23:41:11.223Z",
+    "paymentHistory": []
+  }
+]

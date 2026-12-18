@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getAllTickets } from '@/lib/storage';
 import { requireAdminSession } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 export async function GET() {
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
-    const tickets = await getAllTickets();
+    const tickets = await getAllTickets(tenantId);
 
     const total = tickets.length;
     const pendingQuote = tickets.filter(t => t.quote.status === 'pending').length;

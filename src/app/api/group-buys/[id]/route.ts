@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getGroupBuyById, updateGroupBuy, deleteGroupBuy } from '@/lib/groupBuyStorage';
 import { getVerifiedSession, requireAdminSession, sanitizeSafeUrl, sanitizeString, sanitizePositiveNumber } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -8,8 +9,9 @@ interface Params {
 
 export async function GET(req: NextRequest, { params }: Params) {
   try {
+    const tenantId = await resolveCurrentTenantSlug();
     const { id } = await params;
-    const item = await getGroupBuyById(id);
+    const item = await getGroupBuyById(id, tenantId);
 
     if (!item) {
       return NextResponse.json(
@@ -47,6 +49,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const { id } = await params;
     const raw = await req.json();
@@ -66,7 +69,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       updates.status = raw.status;
     }
 
-    const updated = await updateGroupBuy(id, updates);
+    const updated = await updateGroupBuy(id, updates, tenantId);
     if (!updated) {
       return NextResponse.json(
         { success: false, error: 'Vente en groupe introuvable' },
@@ -87,9 +90,10 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const { id } = await params;
-    const deleted = await deleteGroupBuy(id);
+    const deleted = await deleteGroupBuy(id, tenantId);
 
     if (!deleted) {
       return NextResponse.json(

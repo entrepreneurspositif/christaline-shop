@@ -3,6 +3,8 @@ import { processSuccessfulPaymentAsync, readSubscriptionDataAsync } from '@/lib/
 import { checkFeexPayTransactionStatus } from '@/lib/feexpayServer';
 import { notifyNewAdminPasswordTelegram } from '@/lib/telegram';
 import { setSessionCookie, sanitizeString } from '@/lib/security';
+import { resolveCurrentTenant } from '@/lib/tenantContext';
+import { DEFAULT_TENANT_ID, saveTenantAsync } from '@/lib/tenantsServer';
 
 export async function POST(request: Request) {
   try {
@@ -54,7 +56,48 @@ export async function POST(request: Request) {
     }
 
     if (isSuccess) {
-      const fee = data.monthlyFeeCFA || 15000;
+      const tenant = await resolveCurrentTenant();
+      const fee = tenant?.monthlyFeeCFA || data.monthlyFeeCFA || 1500;
+
+      if (tenant && tenant.id !== DEFAULT_TENANT_ID) {
+        const durationDays = tenant.subscriptionDurationDays || data.subscriptionDurationDays || 30;
+        const currentExp = new Date(tenant.subscriptionExpiresAt).getTime();
+        const baseTime = currentExp > Date.now() ? currentExp : Date.now();
+        const newExpiresAt = new Date(baseTime + durationDays * 24 * 60 * 60 * 1000).toISOString();
+        const newPassword = `CS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+        const record = {
+          id: `pay_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+          reference,
+          feexpayTransactionId: `FP_TX_${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+          amountCFA: fee,
+          date: new Date().toISOString(),
+          status: 'SUCCESS' as const,
+          phoneNumber: phoneNumber || 'Non spécifié',
+          operator: operator || 'FeexPay Bénin',
+          generatedPassword: newPassword,
+          validUntil: newExpiresAt
+        };
+
+        await saveTenantAsync({
+          ...tenant,
+          plan: 'active',
+          adminPassword: newPassword,
+          subscriptionExpiresAt: newExpiresAt,
+          paymentHistory: [record, ...(tenant.paymentHistory || [])]
+        });
+
+        const res = NextResponse.json({
+          success: true,
+          status: 'SUCCESS',
+          message: 'Paiement FeexPay validé ! Votre boutique est prolongée.',
+          newPassword,
+          expiresAt: newExpiresAt,
+          record
+        });
+        return setSessionCookie(res, 'admin', newPassword, tenant.id);
+      }
+
       const paymentResult = await processSuccessfulPaymentAsync({
         amountCFA: fee,
         reference: reference,
@@ -88,7 +131,7 @@ export async function POST(request: Request) {
         expiresAt: paymentResult.expiresAt,
         record: paymentResult.record
       });
-      return setSessionCookie(res, 'admin', paymentResult.newPassword);
+      return setSessionCookie(res, 'admin', paymentResult.newPassword, DEFAULT_TENANT_ID);
     }
 
     return NextResponse.json({

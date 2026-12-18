@@ -10,17 +10,19 @@ import {
   isValidPhone,
   sanitizePositiveNumber
 } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 export async function GET(request: Request) {
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const search = searchParams.get('search');
 
-    let tickets = await getAllTickets();
+    let tickets = await getAllTickets(tenantId);
 
     if (status && status !== 'all') {
       tickets = tickets.filter(t => t.quote.status === status);
@@ -133,7 +135,8 @@ export async function POST(request: Request) {
       items: sanitizedItems
     };
 
-    const created = await createNewTicket(sanitizedPayload);
+    const tenantId = await resolveCurrentTenantSlug();
+    const created = await createNewTicket(sanitizedPayload, tenantId);
 
     // Déclencher l'alerte Telegram en arrière-plan sans bloquer la réponse HTTP
     try {

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { recordAnalyticsEvent, TrackingEventType } from '@/lib/analytics';
 import { checkRateLimit, getClientIp, sanitizeString } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 const ALLOWED_TYPES: TrackingEventType[] = [
   'page_view',
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Type ou path invalide' }, { status: 400 });
     }
 
+    const tenantId = await resolveCurrentTenantSlug();
     const event = recordAnalyticsEvent({
       type,
       path,
@@ -40,7 +42,7 @@ export async function POST(request: Request) {
       metadata: body?.metadata && typeof body.metadata === 'object' ? body.metadata : undefined,
       deviceType: ['mobile', 'desktop', 'tablet'].includes(body?.deviceType) ? body.deviceType : undefined,
       sessionId: sanitizeString(body?.sessionId, 80)
-    });
+    }, tenantId);
 
     return NextResponse.json({ success: true, event });
   } catch (error) {

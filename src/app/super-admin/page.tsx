@@ -69,6 +69,10 @@ export default function SuperAdminPage() {
   const [copiedVercelEnv, setCopiedVercelEnv] = useState(false);
   const [showCurrentPass, setShowCurrentPass] = useState(true);
 
+  // Boutiques SaaS (Multi-tenant)
+  const [tenants, setTenants] = useState<any[]>([]);
+  const [loadingTenants, setLoadingTenants] = useState(false);
+
   // Vérification session
   useEffect(() => {
     const savedPass = sessionStorage.getItem('cs_super_admin_pass');
@@ -178,6 +182,8 @@ export default function SuperAdminPage() {
         setModeInput(curMode);
         setTelegramChatIdInput(curChatId);
         setTelegramBotTokenInput(curBotToken);
+
+        await fetchTenants(pass);
       } else {
         sessionStorage.removeItem('cs_super_admin_pass');
         setClientAuth('none');
@@ -187,6 +193,57 @@ export default function SuperAdminPage() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchTenants = async (pass: string) => {
+    try {
+      setLoadingTenants(true);
+      const res = await fetch('/api/saas/tenants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ masterPassword: pass })
+      });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.tenants)) {
+        setTenants(data.tenants);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingTenants(false);
+    }
+  };
+
+  const handleTenantAction = async (
+    action: 'extend_tenant' | 'suspend_tenant' | 'activate_tenant' | 'delete_tenant',
+    tenantId: string,
+    tenantName: string
+  ) => {
+    if (action === 'delete_tenant' && !confirm(`Supprimer définitivement la boutique "${tenantName}" ?`)) return;
+    if (action === 'suspend_tenant' && !confirm(`Suspendre l'accès de "${tenantName}" ?`)) return;
+
+    setActionSuccess(null);
+    setActionError(null);
+    try {
+      const res = await fetch('/api/saas/tenants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          masterPassword,
+          action,
+          tenantId,
+          days: 30
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Erreur action boutique');
+      setActionSuccess(data.message);
+      await fetchTenants(masterPassword);
+      setTimeout(() => setActionSuccess(null), 4000);
+    } catch (err: any) {
+      setActionError(err.message || 'Erreur action boutique');
+      setTimeout(() => setActionError(null), 4000);
     }
   };
 
@@ -530,6 +587,129 @@ export default function SuperAdminPage() {
             <span>{actionError}</span>
           </div>
         )}
+
+        {/* CONSOLE SAAS MULTI-BOUTIQUES */}
+        <div className="bg-stone-900 border border-stone-800 rounded-3xl p-6 space-y-5 shadow-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-800 pb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-black uppercase tracking-wider text-amber-400">
+                  Boutiques SaaS Inscrites ({tenants.length})
+                </span>
+                <span className="text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded-full font-bold">
+                  {tenants.filter(t => !t.statusInfo?.isExpired).length} Actives
+                </span>
+              </div>
+              <p className="text-xs text-stone-400 mt-1">
+                Gérez les espaces commerçants, prolongez les essais ou suspendez les abonnements impayés.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/creer-boutique"
+                target="_blank"
+                className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-black transition-colors"
+              >
+                + Nouvelle Boutique
+              </Link>
+              <button
+                type="button"
+                onClick={() => fetchTenants(masterPassword)}
+                disabled={loadingTenants}
+                className="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 cursor-pointer"
+                title="Actualiser la liste"
+              >
+                <RefreshCw className={`w-4 h-4 ${loadingTenants ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {tenants.map((t) => {
+              const st = t.statusInfo || {};
+              const badgeClass = st.effectiveStatus === 'suspended'
+                ? 'bg-rose-950 text-rose-300 border-rose-800'
+                : st.effectiveStatus === 'expired'
+                  ? 'bg-red-950 text-red-300 border-red-800'
+                  : st.effectiveStatus === 'trial'
+                    ? 'bg-sky-950 text-sky-300 border-sky-800'
+                    : 'bg-emerald-950 text-emerald-300 border-emerald-800';
+              const badgeLabel = st.effectiveStatus === 'suspended'
+                ? 'SUSPENDU'
+                : st.effectiveStatus === 'expired'
+                  ? 'EXPIRÉ'
+                  : st.effectiveStatus === 'trial'
+                    ? `ESSAI (${st.daysRemaining}j)`
+                    : `ACTIF (${st.daysRemaining}j)`;
+
+              return (
+                <div key={t.id} className="bg-stone-950/80 border border-stone-800 rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-white text-sm">{t.name}</div>
+                        <div className="text-[11px] font-mono text-amber-400">/s/{t.slug}</div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${badgeClass}`}>
+                        {badgeLabel}
+                      </span>
+                    </div>
+
+                    <div className="text-[11px] text-stone-400 space-y-0.5">
+                      <div>Gérant : <strong className="text-stone-200">{t.ownerName}</strong></div>
+                      <div>Tél : <span className="font-mono text-stone-300">{t.ownerPhone}</span></div>
+                      <div>Code : <code className="text-amber-300 bg-stone-900 px-1.5 py-0.5 rounded">{t.adminPassword}</code></div>
+                      <div>Expire : <span className="text-stone-300">{new Date(t.subscriptionExpiresAt).toLocaleDateString('fr-FR')}</span></div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-stone-800">
+                    <Link
+                      href={`/s/${t.slug}`}
+                      target="_blank"
+                      className="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-[10px] font-bold"
+                    >
+                      Vitrine ↗
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleTenantAction('extend_tenant', t.id, t.name)}
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800 text-[10px] font-bold cursor-pointer"
+                    >
+                      +30j
+                    </button>
+                    {st.isSuspended ? (
+                      <button
+                        type="button"
+                        onClick={() => handleTenantAction('activate_tenant', t.id, t.name)}
+                        className="px-2.5 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-800 text-[10px] font-bold cursor-pointer"
+                      >
+                        Réactiver
+                      </button>
+                    ) : t.id !== 'christaline' && (
+                      <button
+                        type="button"
+                        onClick={() => handleTenantAction('suspend_tenant', t.id, t.name)}
+                        className="px-2.5 py-1.5 rounded-lg bg-amber-950 hover:bg-amber-900 text-amber-300 border border-amber-800 text-[10px] font-bold cursor-pointer"
+                      >
+                        Suspendre
+                      </button>
+                    )}
+                    {t.id !== 'christaline' && (
+                      <button
+                        type="button"
+                        onClick={() => handleTenantAction('delete_tenant', t.id, t.name)}
+                        className="px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800 text-[10px] font-bold cursor-pointer"
+                      >
+                        Supprimer
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
         {/* STATUT SYSTEME FEEXPAY & MONGO */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">

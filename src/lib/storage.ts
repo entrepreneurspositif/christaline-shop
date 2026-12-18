@@ -2,13 +2,36 @@ import fs from 'fs';
 import path from 'path';
 import { TicketOrder, QuoteStatus, OrderItem, TrackingEvent, TrackingInfo, QuoteDetails, STATUS_MAP, ShippingModeType } from './types';
 import { getDatabase } from './mongodb';
+import { DEFAULT_TENANT_ID } from './tenantsServer';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
-const DATA_FILE = path.join(DATA_DIR, 'tickets.json');
 
 declare global {
   // eslint-disable-next-line no-var
-  var __cs_tickets_cache: TicketOrder[] | undefined;
+  var __cs_tickets_map: Record<string, TicketOrder[]> | undefined;
+}
+
+function getTicketsMap(): Record<string, TicketOrder[]> {
+  if (!globalThis.__cs_tickets_map) {
+    globalThis.__cs_tickets_map = {};
+  }
+  return globalThis.__cs_tickets_map;
+}
+
+function getTicketsPaths(tenantId: string) {
+  if (tenantId === DEFAULT_TENANT_ID) {
+    return { localPath: path.join(DATA_DIR, 'tickets.json'), tmpPath: '/tmp/tickets.json' };
+  }
+  return {
+    localPath: path.join(DATA_DIR, 'tenants', tenantId, 'tickets.json'),
+    tmpPath: path.join('/tmp', 'tenants', tenantId, 'tickets.json')
+  };
+}
+
+function mongoTenantFilter(tenantId: string) {
+  return tenantId === DEFAULT_TENANT_ID
+    ? { $or: [{ tenantId: DEFAULT_TENANT_ID }, { tenantId: { $exists: false } }] }
+    : { tenantId };
 }
 
 export function generateTicketId(): string {
@@ -112,27 +135,34 @@ export function createDefaultTimeline(status: QuoteStatus, createdAt: string, sh
   ];
 }
 
-function readLocalTickets(): TicketOrder[] {
-  try {
-    if (fs.existsSync(DATA_FILE)) {
-      const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-      const data = JSON.parse(raw) as TicketOrder[];
-      return data;
+function readLocalTickets(tenantId = DEFAULT_TENANT_ID): TicketOrder[] {
+  const { localPath, tmpPath } = getTicketsPaths(tenantId);
+  for (const filePath of [tmpPath, localPath]) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, 'utf-8');
+        const data = JSON.parse(raw) as TicketOrder[];
+        if (Array.isArray(data)) return data;
+      }
+    } catch (err) {
+      console.error('Erreur lecture locale tickets.json:', err);
     }
-  } catch (err) {
-    console.error('Erreur lecture locale tickets.json:', err);
   }
   return [];
 }
 
-function writeLocalTickets(tickets: TicketOrder[]): void {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+function writeLocalTickets(tickets: TicketOrder[], tenantId = DEFAULT_TENANT_ID): void {
+  const { localPath, tmpPath } = getTicketsPaths(tenantId);
+  for (const filePath of [tmpPath, localPath]) {
+    try {
+      const dir = path.dirname(filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(filePath, JSON.stringify(tickets, null, 2), 'utf-8');
+    } catch {
+      // Environnement read-only
     }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(tickets, null, 2), 'utf-8');
-  } catch (err) {
-    // Environnement read-only (ex: Vercel serverless)
   }
 }
 
@@ -142,44 +172,48 @@ function stripMongoId<T>(item: T): T {
   return rest as T;
 }
 
-export async function getAllTickets(): Promise<TicketOrder[]> {
+export async function getAllTickets(tenantId = DEFAULT_TENANT_ID): Promise<TicketOrder[]> {
+  const map = getTicketsMap();
   try {
     const db = await getDatabase();
     if (db) {
-      const docs = await db.collection('tickets').find({}).toArray();
+      const docs = await db.collection('tickets').find(mongoTenantFilter(tenantId)).toArray();
       const tickets = docs.map(d => stripMongoId(d)) as unknown as TicketOrder[];
       tickets.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      global.__cs_tickets_cache = tickets;
+      map[tenantId] = tickets;
       return tickets;
     }
   } catch (err) {
     console.error('Erreur getAllTickets depuis MongoDB Atlas:', err);
   }
 
-  // Fallback cache mémoire puis fichier local
-  if (global.__cs_tickets_cache && global.__cs_tickets_cache.length > 0) {
-    return global.__cs_tickets_cache;
+  if (map[tenantId]) {
+    return map[tenantId];
   }
-  const local = readLocalTickets();
-  global.__cs_tickets_cache = local;
+  const local = readLocalTickets(tenantId);
+  map[tenantId] = local;
   return local;
 }
 
-export function getAllTicketsSync(): TicketOrder[] {
-  if (global.__cs_tickets_cache && global.__cs_tickets_cache.length > 0) {
-    return global.__cs_tickets_cache;
+export function getAllTicketsSync(tenantId = DEFAULT_TENANT_ID): TicketOrder[] {
+  const map = getTicketsMap();
+  if (map[tenantId]) {
+    return map[tenantId];
   }
-  const local = readLocalTickets();
-  global.__cs_tickets_cache = local;
+  const local = readLocalTickets(tenantId);
+  map[tenantId] = local;
   return local;
 }
 
-export async function getTicketById(id: string): Promise<TicketOrder | null> {
+export async function getTicketById(id: string, tenantId = DEFAULT_TENANT_ID): Promise<TicketOrder | null> {
   const cleanId = id.trim().toUpperCase();
   try {
     const db = await getDatabase();
     if (db) {
-      const doc = await db.collection('tickets').findOne({ id: cleanId });
+      const doc = await db.collection('tickets').findOne({
+        id: cleanId,
+        ...mongoTenantFilter(tenantId)
+      });
       if (doc) {
         return stripMongoId(doc) as unknown as TicketOrder;
       }
@@ -188,22 +222,22 @@ export async function getTicketById(id: string): Promise<TicketOrder | null> {
     console.error('Erreur getTicketById depuis MongoDB Atlas:', err);
   }
 
-  const all = await getAllTickets();
+  const all = await getAllTickets(tenantId);
   return all.find(t => t.id.toUpperCase() === cleanId) || null;
 }
 
-export async function saveTickets(tickets: TicketOrder[]): Promise<void> {
+export async function saveTickets(tickets: TicketOrder[], tenantId = DEFAULT_TENANT_ID): Promise<void> {
   const cleaned: TicketOrder[] = tickets.map(t => stripMongoId(t));
-  global.__cs_tickets_cache = cleaned;
-  writeLocalTickets(cleaned);
+  getTicketsMap()[tenantId] = cleaned;
+  writeLocalTickets(cleaned, tenantId);
 
   try {
     const db = await getDatabase();
     if (db) {
       const collection = db.collection('tickets');
-      await collection.deleteMany({});
+      await collection.deleteMany(mongoTenantFilter(tenantId));
       if (cleaned.length > 0) {
-        await collection.insertMany(cleaned.map(t => ({ ...t })));
+        await collection.insertMany(cleaned.map(t => ({ ...t, tenantId })));
       }
     }
   } catch (err) {
@@ -211,27 +245,27 @@ export async function saveTickets(tickets: TicketOrder[]): Promise<void> {
   }
 }
 
-export async function insertTicket(newTicket: TicketOrder): Promise<TicketOrder> {
+export async function insertTicket(newTicket: TicketOrder, tenantId = DEFAULT_TENANT_ID): Promise<TicketOrder> {
   const cleanTicket = stripMongoId(newTicket);
 
   try {
     const db = await getDatabase();
     if (db) {
-      await db.collection('tickets').insertOne({ ...cleanTicket });
+      await db.collection('tickets').insertOne({ ...cleanTicket, tenantId });
     }
   } catch (err) {
     console.error('Erreur insertTicket sur MongoDB Atlas:', err);
   }
 
-  const tickets = await getAllTickets();
+  const tickets = await getAllTickets(tenantId);
   const existingIdx = tickets.findIndex(t => t.id === cleanTicket.id);
   if (existingIdx !== -1) {
     tickets[existingIdx] = cleanTicket;
   } else {
     tickets.unshift(cleanTicket);
   }
-  global.__cs_tickets_cache = tickets;
-  writeLocalTickets(tickets);
+  getTicketsMap()[tenantId] = tickets;
+  writeLocalTickets(tickets, tenantId);
 
   return cleanTicket;
 }
@@ -259,8 +293,8 @@ export interface CreateTicketPayload {
   }>;
 }
 
-export async function createNewTicket(payload: CreateTicketPayload): Promise<TicketOrder> {
-  const tickets = await getAllTickets();
+export async function createNewTicket(payload: CreateTicketPayload, tenantId = DEFAULT_TENANT_ID): Promise<TicketOrder> {
+  const tickets = await getAllTickets(tenantId);
   const now = new Date().toISOString();
   const shippingMode = payload.shippingMode === 'sea' ? 'sea' : 'air';
   
@@ -331,10 +365,10 @@ export async function createNewTicket(payload: CreateTicketPayload): Promise<Tic
     }
   };
 
-  return await insertTicket(newTicket);
+  return await insertTicket(newTicket, tenantId);
 }
 
-export async function updateTicket(id: string, updates: Partial<TicketOrder>): Promise<TicketOrder | null> {
+export async function updateTicket(id: string, updates: Partial<TicketOrder>, tenantId = DEFAULT_TENANT_ID): Promise<TicketOrder | null> {
   const cleanId = id.trim().toUpperCase();
   const now = new Date().toISOString();
 
@@ -343,7 +377,7 @@ export async function updateTicket(id: string, updates: Partial<TicketOrder>): P
   try {
     const db = await getDatabase();
     if (db) {
-      const existing = await db.collection('tickets').findOne({ id: cleanId });
+      const existing = await db.collection('tickets').findOne({ id: cleanId, ...mongoTenantFilter(tenantId) });
       if (existing) {
         const merged = {
           ...stripMongoId(existing),
@@ -352,7 +386,7 @@ export async function updateTicket(id: string, updates: Partial<TicketOrder>): P
         } as TicketOrder;
 
         await db.collection('tickets').updateOne(
-          { id: cleanId },
+          { id: cleanId, ...mongoTenantFilter(tenantId) },
           { $set: { ...updates, updatedAt: now } }
         );
         updatedTicket = merged;
@@ -362,7 +396,7 @@ export async function updateTicket(id: string, updates: Partial<TicketOrder>): P
     console.error('Erreur updateTicket sur MongoDB Atlas:', err);
   }
 
-  const tickets = await getAllTickets();
+  const tickets = await getAllTickets(tenantId);
   const index = tickets.findIndex(t => t.id.toUpperCase() === cleanId);
   if (index !== -1) {
     const merged = {
@@ -371,34 +405,34 @@ export async function updateTicket(id: string, updates: Partial<TicketOrder>): P
       updatedAt: now
     };
     tickets[index] = merged;
-    global.__cs_tickets_cache = tickets;
-    writeLocalTickets(tickets);
+    getTicketsMap()[tenantId] = tickets;
+    writeLocalTickets(tickets, tenantId);
     if (!updatedTicket) updatedTicket = merged;
   }
 
   return updatedTicket;
 }
 
-export async function deleteTicket(id: string): Promise<boolean> {
+export async function deleteTicket(id: string, tenantId = DEFAULT_TENANT_ID): Promise<boolean> {
   const cleanId = id.trim().toUpperCase();
   let deleted = false;
 
   try {
     const db = await getDatabase();
     if (db) {
-      const res = await db.collection('tickets').deleteOne({ id: cleanId });
+      const res = await db.collection('tickets').deleteOne({ id: cleanId, ...mongoTenantFilter(tenantId) });
       if (res.deletedCount > 0) deleted = true;
     }
   } catch (err) {
     console.error('Erreur deleteTicket sur MongoDB Atlas:', err);
   }
 
-  const tickets = await getAllTickets();
+  const tickets = await getAllTickets(tenantId);
   const filtered = tickets.filter(t => t.id.toUpperCase() !== cleanId);
   if (filtered.length !== tickets.length) {
     deleted = true;
-    global.__cs_tickets_cache = filtered;
-    writeLocalTickets(filtered);
+    getTicketsMap()[tenantId] = filtered;
+    writeLocalTickets(filtered, tenantId);
   }
 
   return deleted;

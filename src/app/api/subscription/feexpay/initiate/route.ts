@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readSubscriptionDataAsync } from '@/lib/subscriptionServer';
 import { sendFeexPayRequestToPay } from '@/lib/feexpayServer';
+import { resolveCurrentTenant } from '@/lib/tenantContext';
 
 export async function POST(request: Request) {
   try {
@@ -8,7 +9,8 @@ export async function POST(request: Request) {
     const { phoneNumber, operator } = body;
 
     const data = await readSubscriptionDataAsync();
-    const amount = data.monthlyFeeCFA || 15000;
+    const tenant = await resolveCurrentTenant();
+    const amount = tenant?.monthlyFeeCFA || data.monthlyFeeCFA || 1500;
     const reference = `FP_CS_${Date.now()}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
     // Vérifier la configuration FeexPay

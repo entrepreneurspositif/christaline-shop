@@ -50,44 +50,62 @@ export interface AnalyticsSummary {
   recentEvents: AnalyticsEvent[];
 }
 
-const ANALYTICS_FILE = path.join(process.cwd(), 'data', 'analytics.json');
+import { DEFAULT_TENANT_ID } from './tenantsServer';
+
+const DATA_DIR = path.join(process.cwd(), 'data');
 const MAX_STORED_EVENTS = 2500;
 
-function readAnalyticsData(): AnalyticsData {
-  try {
-    if (fs.existsSync(ANALYTICS_FILE)) {
-      const raw = fs.readFileSync(ANALYTICS_FILE, 'utf-8');
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed?.events)) {
-        return parsed;
+function getAnalyticsPaths(tenantId: string) {
+  if (tenantId === DEFAULT_TENANT_ID) {
+    return { localPath: path.join(DATA_DIR, 'analytics.json'), tmpPath: '/tmp/analytics.json' };
+  }
+  return {
+    localPath: path.join(DATA_DIR, 'tenants', tenantId, 'analytics.json'),
+    tmpPath: path.join('/tmp', 'tenants', tenantId, 'analytics.json')
+  };
+}
+
+function readAnalyticsData(tenantId = DEFAULT_TENANT_ID): AnalyticsData {
+  const { localPath, tmpPath } = getAnalyticsPaths(tenantId);
+  for (const filePath of [tmpPath, localPath]) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, 'utf-8');
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed?.events)) {
+          return parsed;
+        }
       }
+    } catch (error) {
+      console.error('Erreur lecture analytics.json:', error);
     }
-  } catch (error) {
-    console.error('Erreur lecture analytics.json:', error);
   }
   return { events: [] };
 }
 
-function writeAnalyticsData(data: AnalyticsData) {
-  try {
-    const dir = path.dirname(ANALYTICS_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    // Conserver les MAX_STORED_EVENTS plus récents
-    if (data.events.length > MAX_STORED_EVENTS) {
-      data.events = data.events.slice(-MAX_STORED_EVENTS);
-    }
-    fs.writeFileSync(ANALYTICS_FILE, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (error) {
-    console.error('Erreur écriture analytics.json:', error);
+function writeAnalyticsData(data: AnalyticsData, tenantId = DEFAULT_TENANT_ID) {
+  if (data.events.length > MAX_STORED_EVENTS) {
+    data.events = data.events.slice(-MAX_STORED_EVENTS);
+  }
+  const { localPath, tmpPath } = getAnalyticsPaths(tenantId);
+  for (const filePath of [tmpPath, localPath]) {
+    try {
+      const dir = path.dirname(filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+    } catch {}
   }
 }
 
 import { getDatabase } from './mongodb';
 
-export function recordAnalyticsEvent(eventData: Omit<AnalyticsEvent, 'id' | 'timestamp'>): AnalyticsEvent {
-  const data = readAnalyticsData();
+export function recordAnalyticsEvent(
+  eventData: Omit<AnalyticsEvent, 'id' | 'timestamp'>,
+  tenantId = DEFAULT_TENANT_ID
+): AnalyticsEvent {
+  const data = readAnalyticsData(tenantId);
   const event: AnalyticsEvent = {
     ...eventData,
     id: `ev_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -96,13 +114,13 @@ export function recordAnalyticsEvent(eventData: Omit<AnalyticsEvent, 'id' | 'tim
   };
 
   data.events.push(event);
-  writeAnalyticsData(data);
+  writeAnalyticsData(data, tenantId);
 
-  // Écrire également dans MongoDB Atlas en arrière-plan
+  const docId = tenantId === DEFAULT_TENANT_ID ? 'store_analytics' : `store_analytics_${tenantId}`;
   getDatabase().then(db => {
     if (db) {
       db.collection('analytics').updateOne(
-        { _id: 'store_analytics' as any },
+        { _id: docId as any },
         { 
           $push: { 
             events: { 
@@ -237,11 +255,12 @@ export function computeAnalyticsSummary(events: AnalyticsEvent[]): AnalyticsSumm
   };
 }
 
-export async function getAnalyticsSummaryAsync(): Promise<AnalyticsSummary> {
+export async function getAnalyticsSummaryAsync(tenantId = DEFAULT_TENANT_ID): Promise<AnalyticsSummary> {
+  const docId = tenantId === DEFAULT_TENANT_ID ? 'store_analytics' : `store_analytics_${tenantId}`;
   try {
     const db = await getDatabase();
     if (db) {
-      const doc = await db.collection('analytics').findOne({ _id: 'store_analytics' as any });
+      const doc = await db.collection('analytics').findOne({ _id: docId as any });
       if (doc && Array.isArray(doc.events)) {
         return computeAnalyticsSummary(doc.events);
       }
@@ -249,22 +268,23 @@ export async function getAnalyticsSummaryAsync(): Promise<AnalyticsSummary> {
   } catch (err) {
     console.error('Erreur getAnalyticsSummaryAsync MongoDB:', err);
   }
-  return getAnalyticsSummary();
+  return getAnalyticsSummary(tenantId);
 }
 
-export function getAnalyticsSummary(): AnalyticsSummary {
-  const data = readAnalyticsData();
+export function getAnalyticsSummary(tenantId = DEFAULT_TENANT_ID): AnalyticsSummary {
+  const data = readAnalyticsData(tenantId);
   return computeAnalyticsSummary(data.events);
 }
 
-export async function resetAnalyticsDataAsync() {
-  writeAnalyticsData({ events: [] });
+export async function resetAnalyticsDataAsync(tenantId = DEFAULT_TENANT_ID) {
+  const docId = tenantId === DEFAULT_TENANT_ID ? 'store_analytics' : `store_analytics_${tenantId}`;
+  writeAnalyticsData({ events: [] }, tenantId);
   try {
     const db = await getDatabase();
     if (db) {
       await db.collection('analytics').updateOne(
-        { _id: 'store_analytics' as any },
-        { $set: { events: [], _id: 'store_analytics' } },
+        { _id: docId as any },
+        { $set: { events: [], _id: docId } },
         { upsert: true }
       );
     }
@@ -273,6 +293,6 @@ export async function resetAnalyticsDataAsync() {
   }
 }
 
-export function resetAnalyticsData() {
-  writeAnalyticsData({ events: [] });
+export function resetAnalyticsData(tenantId = DEFAULT_TENANT_ID) {
+  writeAnalyticsData({ events: [] }, tenantId);
 }

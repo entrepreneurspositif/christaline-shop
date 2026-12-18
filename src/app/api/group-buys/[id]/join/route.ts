@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { joinGroupBuy } from '@/lib/groupBuyStorage';
 import { notifyGroupBuyJoinTelegram } from '@/lib/telegram';
 import { checkRateLimit, getClientIp, sanitizeString, isValidPhone } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       );
     }
 
+    const tenantId = await resolveCurrentTenantSlug();
     const result = await joinGroupBuy(id, {
       clientName,
       whatsapp,
@@ -57,7 +59,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       quantity,
       variant: sanitizeString(body?.variant, 120),
       notes: sanitizeString(body?.notes, 400)
-    });
+    }, tenantId);
 
     // Déclencher l'alerte Telegram pour la réservation de vente en groupe
     try {

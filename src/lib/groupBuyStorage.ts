@@ -3,13 +3,36 @@ import path from 'path';
 import { GroupBuyItem, GroupBuyParticipant, GroupBuyStatus, ShippingModeType } from './types';
 import { getAllTickets, insertTicket, generateTicketId, createDefaultTimeline } from './storage';
 import { getDatabase } from './mongodb';
+import { DEFAULT_TENANT_ID } from './tenantsServer';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
-const DATA_FILE = path.join(DATA_DIR, 'group_buys.json');
 
 declare global {
   // eslint-disable-next-line no-var
-  var __cs_groupbuys_cache: GroupBuyItem[] | undefined;
+  var __cs_groupbuys_map: Record<string, GroupBuyItem[]> | undefined;
+}
+
+function getGbMap(): Record<string, GroupBuyItem[]> {
+  if (!globalThis.__cs_groupbuys_map) {
+    globalThis.__cs_groupbuys_map = {};
+  }
+  return globalThis.__cs_groupbuys_map;
+}
+
+function getGbPaths(tenantId: string) {
+  if (tenantId === DEFAULT_TENANT_ID) {
+    return { localPath: path.join(DATA_DIR, 'group_buys.json'), tmpPath: '/tmp/group_buys.json' };
+  }
+  return {
+    localPath: path.join(DATA_DIR, 'tenants', tenantId, 'group_buys.json'),
+    tmpPath: path.join('/tmp', 'tenants', tenantId, 'group_buys.json')
+  };
+}
+
+function mongoTenantFilter(tenantId: string) {
+  return tenantId === DEFAULT_TENANT_ID
+    ? { $or: [{ tenantId: DEFAULT_TENANT_ID }, { tenantId: { $exists: false } }] }
+    : { tenantId };
 }
 
 const INITIAL_GROUP_BUYS: GroupBuyItem[] = [
@@ -200,27 +223,34 @@ const INITIAL_GROUP_BUYS: GroupBuyItem[] = [
   }
 ];
 
-function readLocalGroupBuys(): GroupBuyItem[] {
-  try {
-    if (fs.existsSync(DATA_FILE)) {
-      const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-      const data = JSON.parse(raw) as GroupBuyItem[];
-      return data;
+function readLocalGroupBuys(tenantId = DEFAULT_TENANT_ID): GroupBuyItem[] {
+  const { localPath, tmpPath } = getGbPaths(tenantId);
+  for (const filePath of [tmpPath, localPath]) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, 'utf-8');
+        const data = JSON.parse(raw) as GroupBuyItem[];
+        if (Array.isArray(data)) return data;
+      }
+    } catch (err) {
+      console.error('Erreur lecture group_buys.json locale:', err);
     }
-  } catch (err) {
-    console.error('Erreur lecture group_buys.json locale:', err);
   }
-  return INITIAL_GROUP_BUYS;
+  return tenantId === DEFAULT_TENANT_ID ? INITIAL_GROUP_BUYS : [];
 }
 
-function writeLocalGroupBuys(items: GroupBuyItem[]): void {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+function writeLocalGroupBuys(items: GroupBuyItem[], tenantId = DEFAULT_TENANT_ID): void {
+  const { localPath, tmpPath } = getGbPaths(tenantId);
+  for (const filePath of [tmpPath, localPath]) {
+    try {
+      const dir = path.dirname(filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(filePath, JSON.stringify(items, null, 2), 'utf-8');
+    } catch {
+      // Environnement read-only
     }
-    fs.writeFileSync(DATA_FILE, JSON.stringify(items, null, 2), 'utf-8');
-  } catch (err) {
-    // Environnement read-only (ex: Vercel serverless)
   }
 }
 
@@ -229,48 +259,50 @@ function stripMongoId<T extends { _id?: any }>(item: T): Omit<T, '_id'> {
   return rest as any;
 }
 
-export async function getAllGroupBuys(): Promise<GroupBuyItem[]> {
+export async function getAllGroupBuys(tenantId = DEFAULT_TENANT_ID): Promise<GroupBuyItem[]> {
+  const map = getGbMap();
   try {
     const db = await getDatabase();
     if (db) {
-      const docs = await db.collection('group_buys').find({}).toArray();
+      const docs = await db.collection('group_buys').find(mongoTenantFilter(tenantId)).toArray();
       const items = docs.map(stripMongoId) as GroupBuyItem[];
       items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      global.__cs_groupbuys_cache = items;
+      map[tenantId] = items;
       return items;
     }
   } catch (err) {
     console.error('Erreur getAllGroupBuys MongoDB Atlas:', err);
   }
 
-  if (global.__cs_groupbuys_cache && global.__cs_groupbuys_cache.length > 0) {
-    return global.__cs_groupbuys_cache;
+  if (map[tenantId]) {
+    return map[tenantId];
   }
-  const local = readLocalGroupBuys();
-  global.__cs_groupbuys_cache = local;
+  const local = readLocalGroupBuys(tenantId);
+  map[tenantId] = local;
   return local;
 }
 
-export function getAllGroupBuysSync(): GroupBuyItem[] {
-  if (global.__cs_groupbuys_cache && global.__cs_groupbuys_cache.length > 0) {
-    return global.__cs_groupbuys_cache;
+export function getAllGroupBuysSync(tenantId = DEFAULT_TENANT_ID): GroupBuyItem[] {
+  const map = getGbMap();
+  if (map[tenantId]) {
+    return map[tenantId];
   }
-  const local = readLocalGroupBuys();
-  global.__cs_groupbuys_cache = local;
+  const local = readLocalGroupBuys(tenantId);
+  map[tenantId] = local;
   return local;
 }
 
-export async function saveGroupBuys(items: GroupBuyItem[]): Promise<void> {
-  global.__cs_groupbuys_cache = items;
-  writeLocalGroupBuys(items);
+export async function saveGroupBuys(items: GroupBuyItem[], tenantId = DEFAULT_TENANT_ID): Promise<void> {
+  getGbMap()[tenantId] = items;
+  writeLocalGroupBuys(items, tenantId);
 
   try {
     const db = await getDatabase();
     if (db) {
       const collection = db.collection('group_buys');
-      await collection.deleteMany({});
+      await collection.deleteMany(mongoTenantFilter(tenantId));
       if (items.length > 0) {
-        await collection.insertMany(items);
+        await collection.insertMany(items.map(i => ({ ...i, tenantId })));
       }
     }
   } catch (err) {
@@ -278,19 +310,19 @@ export async function saveGroupBuys(items: GroupBuyItem[]): Promise<void> {
   }
 }
 
-export async function getGroupBuyById(id: string): Promise<GroupBuyItem | null> {
+export async function getGroupBuyById(id: string, tenantId = DEFAULT_TENANT_ID): Promise<GroupBuyItem | null> {
   const cleanId = id.trim().toLowerCase();
   try {
     const db = await getDatabase();
     if (db) {
-      const doc = await db.collection('group_buys').findOne({ id: cleanId });
+      const doc = await db.collection('group_buys').findOne({ id: cleanId, ...mongoTenantFilter(tenantId) });
       if (doc) return stripMongoId(doc) as GroupBuyItem;
     }
   } catch (err) {
     console.error('Erreur getGroupBuyById sur MongoDB Atlas:', err);
   }
 
-  const items = await getAllGroupBuys();
+  const items = await getAllGroupBuys(tenantId);
   return items.find(item => item.id.toLowerCase() === cleanId) || null;
 }
 
@@ -308,8 +340,8 @@ export interface CreateGroupBuyPayload {
   status?: GroupBuyStatus;
 }
 
-export async function createGroupBuy(payload: CreateGroupBuyPayload): Promise<GroupBuyItem> {
-  const items = await getAllGroupBuys();
+export async function createGroupBuy(payload: CreateGroupBuyPayload, tenantId = DEFAULT_TENANT_ID): Promise<GroupBuyItem> {
+  const items = await getAllGroupBuys(tenantId);
   const id = `gb-${Date.now().toString(36)}`;
   
   const newItem: GroupBuyItem = {
@@ -333,27 +365,27 @@ export async function createGroupBuy(payload: CreateGroupBuyPayload): Promise<Gr
   try {
     const db = await getDatabase();
     if (db) {
-      await db.collection('group_buys').insertOne({ ...newItem });
+      await db.collection('group_buys').insertOne({ ...newItem, tenantId });
     }
   } catch (err) {
     console.error('Erreur createGroupBuy sur MongoDB Atlas:', err);
   }
 
   items.unshift(newItem);
-  global.__cs_groupbuys_cache = items;
-  writeLocalGroupBuys(items);
+  getGbMap()[tenantId] = items;
+  writeLocalGroupBuys(items, tenantId);
 
   return newItem;
 }
 
-export async function updateGroupBuy(id: string, updates: Partial<GroupBuyItem>): Promise<GroupBuyItem | null> {
+export async function updateGroupBuy(id: string, updates: Partial<GroupBuyItem>, tenantId = DEFAULT_TENANT_ID): Promise<GroupBuyItem | null> {
   const cleanId = id.trim().toLowerCase();
   let updatedItem: GroupBuyItem | null = null;
 
   try {
     const db = await getDatabase();
     if (db) {
-      const existing = await db.collection('group_buys').findOne({ id: cleanId });
+      const existing = await db.collection('group_buys').findOne({ id: cleanId, ...mongoTenantFilter(tenantId) });
       if (existing) {
         const merged = {
           ...stripMongoId(existing),
@@ -369,7 +401,7 @@ export async function updateGroupBuy(id: string, updates: Partial<GroupBuyItem>)
         }
 
         await db.collection('group_buys').updateOne(
-          { id: cleanId },
+          { id: cleanId, ...mongoTenantFilter(tenantId) },
           { $set: merged }
         );
         updatedItem = merged;
@@ -379,7 +411,7 @@ export async function updateGroupBuy(id: string, updates: Partial<GroupBuyItem>)
     console.error('Erreur updateGroupBuy sur MongoDB Atlas:', err);
   }
 
-  const items = await getAllGroupBuys();
+  const items = await getAllGroupBuys(tenantId);
   const index = items.findIndex(item => item.id.toLowerCase() === cleanId);
   if (index !== -1) {
     const current = items[index];
@@ -396,34 +428,34 @@ export async function updateGroupBuy(id: string, updates: Partial<GroupBuyItem>)
     }
 
     items[index] = merged;
-    global.__cs_groupbuys_cache = items;
-    writeLocalGroupBuys(items);
+    getGbMap()[tenantId] = items;
+    writeLocalGroupBuys(items, tenantId);
     if (!updatedItem) updatedItem = merged;
   }
 
   return updatedItem;
 }
 
-export async function deleteGroupBuy(id: string): Promise<boolean> {
+export async function deleteGroupBuy(id: string, tenantId = DEFAULT_TENANT_ID): Promise<boolean> {
   const cleanId = id.trim().toLowerCase();
   let deleted = false;
 
   try {
     const db = await getDatabase();
     if (db) {
-      const res = await db.collection('group_buys').deleteOne({ id: cleanId });
+      const res = await db.collection('group_buys').deleteOne({ id: cleanId, ...mongoTenantFilter(tenantId) });
       if (res.deletedCount > 0) deleted = true;
     }
   } catch (err) {
     console.error('Erreur deleteGroupBuy sur MongoDB Atlas:', err);
   }
 
-  const items = await getAllGroupBuys();
+  const items = await getAllGroupBuys(tenantId);
   const filtered = items.filter(item => item.id.toLowerCase() !== cleanId);
   if (filtered.length !== items.length) {
     deleted = true;
-    global.__cs_groupbuys_cache = filtered;
-    writeLocalGroupBuys(filtered);
+    getGbMap()[tenantId] = filtered;
+    writeLocalGroupBuys(filtered, tenantId);
   }
 
   return deleted;
@@ -438,12 +470,12 @@ export interface JoinGroupBuyPayload {
   notes?: string;
 }
 
-export async function joinGroupBuy(groupBuyId: string, payload: JoinGroupBuyPayload): Promise<{
+export async function joinGroupBuy(groupBuyId: string, payload: JoinGroupBuyPayload, tenantId = DEFAULT_TENANT_ID): Promise<{
   groupBuy: GroupBuyItem;
   participant: GroupBuyParticipant;
   ticketId: string;
 }> {
-  const groupBuy = await getGroupBuyById(groupBuyId);
+  const groupBuy = await getGroupBuyById(groupBuyId, tenantId);
   if (!groupBuy) {
     throw new Error('Vente en groupe introuvable.');
   }
@@ -452,7 +484,7 @@ export async function joinGroupBuy(groupBuyId: string, payload: JoinGroupBuyPayl
   const now = new Date().toISOString();
 
   // 1. Créer le ticket officiel lié à la vente groupée
-  const tickets = await getAllTickets();
+  const tickets = await getAllTickets(tenantId);
   let newTicketId = generateTicketId();
   while (tickets.some(t => t.id === newTicketId)) {
     newTicketId = generateTicketId();
@@ -523,7 +555,7 @@ export async function joinGroupBuy(groupBuyId: string, payload: JoinGroupBuyPayl
   };
 
   // 1. Sauvegarder le ticket de manière atomique (MongoDB Atlas + Cache + Local)
-  await insertTicket(newTicket as any);
+  await insertTicket(newTicket as any, tenantId);
 
   // 2. Créer l'enregistrement participant
   const participant: GroupBuyParticipant = {
@@ -543,7 +575,7 @@ export async function joinGroupBuy(groupBuyId: string, payload: JoinGroupBuyPayl
   const updatedParticipants = [participant, ...currentParticipants];
   const updated = await updateGroupBuy(groupBuyId, {
     participants: updatedParticipants
-  });
+  }, tenantId);
 
   return {
     groupBuy: updated || groupBuy,

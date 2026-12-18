@@ -101,7 +101,7 @@ export default function Navbar() {
 
             <div className="flex flex-col">
               <span className="text-xl sm:text-2xl font-black tracking-tight text-[#1C1716] font-serif leading-none flex items-center gap-1.5">
-                Christaline
+                {settings.storeName || 'Christaline'}
                 <span className="text-[#925E0E] text-[9px] sm:text-[10px] uppercase tracking-[0.2em] font-sans font-extrabold bg-[#F3E6CE]/70 px-1.5 py-0.5 rounded-md border border-[#D49A35]/30">
                   SHOP
                 </span>
@@ -144,6 +144,13 @@ export default function Navbar() {
               className="text-stone-600 hover:text-[#1C1716] font-medium text-sm transition-colors"
             >
               Fonctionnement
+            </Link>
+
+            <Link
+              href="/creer-boutique"
+              className="text-[#9F1239] hover:text-[#881337] font-bold text-xs bg-[#FAF7F5] hover:bg-[#F3E6CE]/50 border border-[#EAE1DA] px-3 py-1.5 rounded-full transition-colors"
+            >
+              + Créer ma boutique
             </Link>
 
             {authRole === 'admin' && (
@@ -299,6 +306,23 @@ export default function Navbar() {
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-stone-400" />
+          </Link>
+
+          <Link
+            href="/creer-boutique"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center justify-between p-3.5 rounded-2xl bg-[#1C1716] text-white border border-[#D49A35]/40 font-bold transition-colors active:scale-98"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#D49A35] text-[#1C1716] flex items-center justify-center shrink-0">
+                <Crown className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-sm font-black text-[#F3E6CE]">Créer ma boutique SaaS</div>
+                <div className="text-[11px] font-normal text-stone-300">Essai gratuit 7 jours • Votre propre espace</div>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#E5B85C]" />
           </Link>
 
           {authRole === 'admin' && (

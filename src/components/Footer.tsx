@@ -40,7 +40,7 @@ export default function Footer() {
                 <ShoppingBag className="w-5 h-5" />
               </div>
               <span className="text-xl font-black text-white font-serif tracking-tight">
-                Christaline <span className="text-[#E5B85C] text-xs font-sans font-bold tracking-[0.18em]">SHOP</span>
+                {settings?.storeName || 'Christaline'} <span className="text-[#E5B85C] text-xs font-sans font-bold tracking-[0.18em]">SHOP</span>
               </span>
             </div>
             <p className="text-stone-400 text-sm leading-relaxed">
@@ -83,6 +83,11 @@ export default function Footer() {
               <li>
                 <Link href="/#faq" className="hover:text-[#E5B85C] transition-colors flex items-center gap-2">
                   <span className="text-[#9F1239]">›</span> Questions fréquentes &amp; Tarifs
+                </Link>
+              </li>
+              <li>
+                <Link href="/creer-boutique" className="hover:text-[#F3E6CE] transition-colors flex items-center gap-2 text-[#E5B85C] font-semibold">
+                  <span className="text-[#E5B85C]">+</span> Créer ma propre boutique SaaS
                 </Link>
               </li>
               {authRole !== 'none' && (
@@ -174,7 +179,7 @@ export default function Footer() {
 
         {/* Bas de page */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-          <p>© {new Date().getFullYear()} Christaline Shop. Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()} {settings?.storeName || 'Christaline Shop'}. Tous droits réservés.</p>
           <p className="text-center sm:text-right">
             Service de commande et transit sécurisé • Bénin (Cotonou, Calavi, Porto-Novo) &amp; International
           </p>

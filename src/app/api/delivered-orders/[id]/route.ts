@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { updateDeliveredOrder, deleteDeliveredOrder } from '@/lib/deliveredOrdersStorage';
 import { requireAdminSession, sanitizeSafeUrl, sanitizeString } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 export async function PUT(
   request: Request,
@@ -9,6 +10,7 @@ export async function PUT(
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const { id } = await params;
     const raw = await request.json();
@@ -31,7 +33,7 @@ export async function PUT(
     if (raw.ticketId !== undefined) body.ticketId = sanitizeString(raw.ticketId, 30).toUpperCase();
     if (raw.verified !== undefined) body.verified = Boolean(raw.verified);
 
-    const updated = await updateDeliveredOrder(id, body);
+    const updated = await updateDeliveredOrder(id, body, tenantId);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Colis introuvable' }, { status: 404 });
     }
@@ -50,9 +52,10 @@ export async function DELETE(
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const { id } = await params;
-    const ok = await deleteDeliveredOrder(id);
+    const ok = await deleteDeliveredOrder(id, tenantId);
     if (!ok) {
       return NextResponse.json({ success: false, error: 'Colis introuvable' }, { status: 404 });
     }

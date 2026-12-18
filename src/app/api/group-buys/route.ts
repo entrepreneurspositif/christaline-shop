@@ -8,6 +8,7 @@ import {
   sanitizePositiveNumber
 } from '@/lib/security';
 import { GroupBuyItem } from '@/lib/types';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 function redactGroupBuyParticipants(item: GroupBuyItem): GroupBuyItem {
   return {
@@ -28,7 +29,8 @@ function redactGroupBuyParticipants(item: GroupBuyItem): GroupBuyItem {
 
 export async function GET(req: NextRequest) {
   try {
-    const items = await getAllGroupBuys();
+    const tenantId = await resolveCurrentTenantSlug();
+    const items = await getAllGroupBuys(tenantId);
     const session = await getVerifiedSession();
     const safeItems = session ? items : items.map(redactGroupBuyParticipants);
     return NextResponse.json({ success: true, count: safeItems.length, groupBuys: safeItems });
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const body = await req.json();
 
@@ -79,7 +82,7 @@ export async function POST(req: NextRequest) {
             ? body.variants.split(',').map((v: string) => sanitizeString(v, 100)).filter(Boolean).slice(0, 30)
             : []),
       status: ['open', 'goal_reached', 'ordered', 'closed'].includes(body?.status) ? body.status : 'open'
-    });
+    }, tenantId);
 
     return NextResponse.json({ success: true, groupBuy: newItem }, { status: 201 });
   } catch (error: any) {

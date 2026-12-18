@@ -136,7 +136,7 @@ export default function Home() {
                 
                 <div className="inline-flex items-center gap-2 bg-white border border-[#EAE1DA] shadow-2xs px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] uppercase text-[#9F1239]">
                   <Crown className="w-3.5 h-3.5 text-[#B47B1D] fill-[#E5B85C] shrink-0" />
-                  <span>Maison Christaline • Précommandes Bénin</span>
+                  <span>{settings?.storeName || 'Maison Christaline'} • Précommandes Bénin</span>
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-black text-[#1C1716] font-serif tracking-tight leading-[1.12]">
@@ -265,7 +265,7 @@ export default function Home() {
                       <div className="flex items-center justify-between">
                         <div>
                           <div className="text-[10px] font-bold tracking-[0.2em] text-[#E5B85C] uppercase">Affiche Officielle</div>
-                          <div className="text-lg font-black font-serif">Christaline SHOP</div>
+                          <div className="text-lg font-black font-serif">{settings?.storeName || 'Christaline SHOP'}</div>
                         </div>
                         <button
                           onClick={() => setShowFlyerModal(true)}

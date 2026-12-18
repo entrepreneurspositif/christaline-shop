@@ -3,6 +3,7 @@ import { getTicketById, updateTicket, deleteTicket, createDefaultTimeline } from
 import { QuoteStatus, OrderItem, TrackingEvent, STATUS_MAP } from '@/lib/types';
 import { notifyTicketStatusUpdateTelegram } from '@/lib/telegram';
 import { requireAdminSession, sanitizePositiveNumber, sanitizeString, sanitizeSafeUrl } from '@/lib/security';
+import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
 export async function GET(
   request: Request,
@@ -14,7 +15,8 @@ export async function GET(
     if (!cleanId) {
       return NextResponse.json({ success: false, error: 'Identifiant invalide' }, { status: 400 });
     }
-    const ticket = await getTicketById(cleanId);
+    const tenantId = await resolveCurrentTenantSlug();
+    const ticket = await getTicketById(cleanId, tenantId);
 
     if (!ticket) {
       return NextResponse.json({ success: false, error: 'Ticket introuvable' }, { status: 404 });
@@ -34,9 +36,10 @@ export async function PATCH(
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const { id } = await params;
-    const ticket = await getTicketById(id);
+    const ticket = await getTicketById(id, tenantId);
 
     if (!ticket) {
       return NextResponse.json({ success: false, error: 'Ticket introuvable' }, { status: 404 });
@@ -176,7 +179,7 @@ export async function PATCH(
       quote: updatedQuote,
       tracking: updatedTracking,
       client: body.client ? { ...ticket.client, ...body.client } : ticket.client,
-    });
+    }, tenantId);
 
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Échec de la mise à jour' }, { status: 500 });
@@ -211,9 +214,10 @@ export async function DELETE(
   try {
     const auth = await requireAdminSession();
     if (auth.errorResponse) return auth.errorResponse;
+    const tenantId = await resolveCurrentTenantSlug();
 
     const { id } = await params;
-    const deleted = await deleteTicket(id);
+    const deleted = await deleteTicket(id, tenantId);
 
     if (!deleted) {
       return NextResponse.json({ success: false, error: 'Ticket non trouvé' }, { status: 404 });

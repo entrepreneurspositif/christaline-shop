@@ -2,6 +2,8 @@ import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { readSubscriptionDataAsync } from './subscriptionServer';
+import { computeTenantStatus, DEFAULT_TENANT_ID, getTenantBySlugAsync } from './tenantsServer';
+import { resolveCurrentTenantSlug } from './tenantContext';
 
 export const SESSION_COOKIE_NAME = 'cs_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -37,13 +39,19 @@ interface SessionPayload {
   role: 'admin' | 'super-admin';
   exp: number;
   pwHash: string;
+  tenantId?: string;
 }
 
-export function createSessionToken(role: 'admin' | 'super-admin', passwordUsed: string): string {
+export function createSessionToken(
+  role: 'admin' | 'super-admin',
+  passwordUsed: string,
+  tenantId = DEFAULT_TENANT_ID
+): string {
   const payload: SessionPayload = {
     role,
     exp: Date.now() + SESSION_TTL_MS,
-    pwHash: hashPrefix(passwordUsed)
+    pwHash: hashPrefix(passwordUsed),
+    tenantId
   };
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = crypto
@@ -56,9 +64,10 @@ export function createSessionToken(role: 'admin' | 'super-admin', passwordUsed: 
 export function setSessionCookie(
   response: NextResponse,
   role: 'admin' | 'super-admin',
-  passwordUsed: string
+  passwordUsed: string,
+  tenantId = DEFAULT_TENANT_ID
 ): NextResponse {
-  const token = createSessionToken(role, passwordUsed);
+  const token = createSessionToken(role, passwordUsed, tenantId);
   response.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
@@ -83,7 +92,7 @@ export function clearSessionCookie(response: NextResponse): NextResponse {
 /**
  * Vérifie le cookie de session signé côté serveur et valide qu'il n'est ni expiré ni révoqué
  */
-export async function getVerifiedSession(): Promise<{ role: 'admin' | 'super-admin' } | null> {
+export async function getVerifiedSession(): Promise<{ role: 'admin' | 'super-admin'; tenantId: string } | null> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
@@ -105,23 +114,30 @@ export async function getVerifiedSession(): Promise<{ role: 'admin' | 'super-adm
     }
 
     const subData = await readSubscriptionDataAsync();
+    const currentTenantSlug = await resolveCurrentTenantSlug();
 
     if (decoded.role === 'super-admin') {
       if (!safeCompare(decoded.pwHash, hashPrefix(subData.superAdminPassword))) {
         return null;
       }
-      return { role: 'super-admin' };
+      return { role: 'super-admin', tenantId: currentTenantSlug };
     }
 
     if (decoded.role === 'admin') {
-      const expiresAtMs = new Date(subData.passwordExpiresAt).getTime();
-      if (Date.now() >= expiresAtMs) {
+      const tokenTenant = decoded.tenantId || DEFAULT_TENANT_ID;
+      if (tokenTenant !== currentTenantSlug) {
         return null;
       }
-      if (!safeCompare(decoded.pwHash, hashPrefix(subData.activeAdminPassword))) {
+      const tenant = await getTenantBySlugAsync(currentTenantSlug);
+      if (!tenant) return null;
+      const status = computeTenantStatus(tenant);
+      if (status.isExpired || status.isSuspended) {
         return null;
       }
-      return { role: 'admin' };
+      if (!safeCompare(decoded.pwHash, hashPrefix(tenant.adminPassword))) {
+        return null;
+      }
+      return { role: 'admin', tenantId: tenant.id };
     }
 
     return null;
@@ -131,7 +147,7 @@ export async function getVerifiedSession(): Promise<{ role: 'admin' | 'super-adm
 }
 
 export async function requireAdminSession(): Promise<
-  { session: { role: 'admin' | 'super-admin' }; errorResponse?: never } |
+  { session: { role: 'admin' | 'super-admin'; tenantId: string }; errorResponse?: never } |
   { session?: never; errorResponse: NextResponse }
 > {
   const session = await getVerifiedSession();
