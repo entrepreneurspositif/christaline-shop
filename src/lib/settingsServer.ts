@@ -71,6 +71,9 @@ function normalizeSettings(parsed: any): AppSettings {
     },
     heroTitle: parsed.heroTitle ?? '',
     heroSubtitle: parsed.heroSubtitle ?? '',
+    siteTemplate: (parsed.siteTemplate === 'cargo_pro' || parsed.siteTemplate === 'tropical_market' || parsed.siteTemplate === 'luxe_atelier')
+      ? parsed.siteTemplate
+      : 'luxe_atelier',
     customDomain: parsed.customDomain ?? '',
     teamManagers: Array.isArray(parsed.teamManagers) ? parsed.teamManagers : []
   };

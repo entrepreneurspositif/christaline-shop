@@ -40,6 +40,10 @@ export async function POST(request: Request) {
     const ownerEmail = sanitizeString(body?.ownerEmail, 120);
     const requestedPassword = sanitizeString(body?.adminPassword, 60);
     const planTier = body?.planTier === 'agence' ? 'agence' : 'pro';
+    const siteTemplate =
+      body?.siteTemplate === 'cargo_pro' || body?.siteTemplate === 'tropical_market'
+        ? body.siteTemplate
+        : 'luxe_atelier';
 
     if (!storeName || !ownerName || !ownerPhone) {
       return NextResponse.json(
@@ -113,6 +117,7 @@ export async function POST(request: Request) {
       {
         ...DEFAULT_SETTINGS,
         storeName,
+        siteTemplate,
         phone: ownerPhone,
         whatsappNumber: ownerPhone,
         paymentInstructions: {

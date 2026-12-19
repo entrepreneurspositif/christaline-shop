@@ -1,5 +1,22 @@
 [
   {
+    "id": "christaline-shop",
+    "slug": "christaline-shop",
+    "name": "Christaline Shop",
+    "ownerName": "Christelle",
+    "ownerEmail": "",
+    "ownerPhone": "0169438252",
+    "adminPassword": "KS-GZSZI1",
+    "plan": "trial",
+    "planTier": "pro",
+    "trialEndsAt": "2026-12-26T01:58:02.881Z",
+    "subscriptionExpiresAt": "2026-12-26T01:58:02.881Z",
+    "monthlyFeeCFA": 5000,
+    "subscriptionDurationDays": 30,
+    "createdAt": "2026-12-19T01:58:02.881Z",
+    "paymentHistory": []
+  },
+  {
     "id": "christaline",
     "slug": "christaline",
     "name": "Christaline Shop",

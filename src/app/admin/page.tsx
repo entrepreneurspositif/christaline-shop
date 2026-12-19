@@ -15,7 +15,7 @@ import {
   GroupBuyParticipant,
   GroupBuyStatus
 } from '@/lib/types';
-import { AppSettings, PaymentAccount, StorePlatform, DEFAULT_PRICING_CONFIG } from '@/lib/settings';
+import { AppSettings, PaymentAccount, StorePlatform, DEFAULT_PRICING_CONFIG, SITE_TEMPLATES } from '@/lib/settings';
 import { 
   ShieldCheck, 
   Lock, 
@@ -2666,6 +2666,49 @@ export default function AdminPage() {
                         placeholder="Ex: Devis rapide en FCFA, fret aérien & maritime sécurisé."
                         className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold text-stone-900 focus:ring-2 focus:ring-amber-500"
                       />
+                    </div>
+                  </div>
+
+                  {/* Choix du Template du Site Client */}
+                  <div className="space-y-2 pt-2 border-t border-amber-100">
+                    <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                      Template de présentation de votre site client
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {SITE_TEMPLATES.map((tpl) => {
+                        const isSelected = (settings.siteTemplate || 'luxe_atelier') === tpl.id;
+                        return (
+                          <button
+                            key={tpl.id}
+                            type="button"
+                            onClick={() => setSettings({ ...settings, siteTemplate: tpl.id })}
+                            className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                              isSelected
+                                ? 'border-stone-900 bg-white shadow-xs'
+                                : 'border-stone-200 bg-white/60 hover:border-stone-300'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 mb-2">
+                              <div className="flex items-center gap-1">
+                                {tpl.previewColors.map((c, idx) => (
+                                  <span
+                                    key={idx}
+                                    className="w-3.5 h-3.5 rounded-full border border-stone-300"
+                                    style={{ backgroundColor: c }}
+                                  />
+                                ))}
+                              </div>
+                              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                isSelected ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600'
+                              }`}>
+                                {isSelected ? 'Actif' : tpl.badge}
+                              </span>
+                            </div>
+                            <div className="text-xs font-black text-stone-900">{tpl.name}</div>
+                            <p className="text-[11px] text-stone-500 mt-0.5">{tpl.tagline}</p>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 

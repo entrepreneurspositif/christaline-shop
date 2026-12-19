@@ -1,0 +1,142 @@
+{
+  "storeName": "Christaline Shop",
+  "homepageFlyerUrl": "/images/christaline-flyer.jpg",
+  "pricingConfig": {
+    "airRatePerKgCFA": 8500,
+    "seaRatePerCbmCFA": 250000,
+    "commissionPercent": 10,
+    "defaultDepositPercent": 60,
+    "minServiceFeeCFA": 1000,
+    "exchangeRates": {
+      "EUR": 660,
+      "USD": 620,
+      "CNY": 90,
+      "TRY": 20
+    }
+  },
+  "phone": "0169438252",
+  "whatsappNumber": "0169438252",
+  "whatsappGroupLink": "",
+  "whatsappButtonTarget": "group",
+  "country": "Bénin",
+  "defaultCity": "Cotonou",
+  "telegram": {
+    "enabled": false,
+    "botToken": "",
+    "chatId": "",
+    "notifyNewOrders": true,
+    "notifyGroupBuys": true,
+    "notifyPayments": true
+  },
+  "marketing": {
+    "facebookPixel": {
+      "enabled": false,
+      "pixelId": ""
+    },
+    "tiktokPixel": {
+      "enabled": false,
+      "pixelId": ""
+    },
+    "googleAnalytics": {
+      "enabled": false,
+      "measurementId": ""
+    }
+  },
+  "platforms": [
+    {
+      "id": "shein",
+      "name": "Shein",
+      "logoText": "SHEIN",
+      "bg": "bg-black text-white",
+      "border": "border-black",
+      "color": "text-black",
+      "enabled": true
+    },
+    {
+      "id": "temu",
+      "name": "Temu",
+      "logoText": "TEMU",
+      "bg": "bg-gradient-to-r from-orange-500 to-amber-600 text-white",
+      "border": "border-orange-500",
+      "color": "text-amber-600",
+      "enabled": true
+    },
+    {
+      "id": "1688",
+      "name": "1688 / Taobao (Chine)",
+      "logoText": "🇨🇳 1688",
+      "bg": "bg-amber-600 text-white",
+      "border": "border-amber-600",
+      "color": "text-amber-700",
+      "enabled": true
+    },
+    {
+      "id": "alibaba",
+      "name": "Alibaba (Chine)",
+      "logoText": "🇨🇳 ALIBABA",
+      "bg": "bg-orange-600 text-white",
+      "border": "border-orange-600",
+      "color": "text-orange-600",
+      "enabled": true
+    },
+    {
+      "id": "france",
+      "name": "France / Europe (Zara, Amazon...)",
+      "logoText": "🇫🇷 FRANCE",
+      "bg": "bg-blue-700 text-white",
+      "border": "border-blue-700",
+      "color": "text-blue-700",
+      "enabled": true
+    },
+    {
+      "id": "turquie",
+      "name": "Turquie (Trendyol, Istanbul...)",
+      "logoText": "🇹🇷 TURQUIE",
+      "bg": "bg-red-700 text-white",
+      "border": "border-red-700",
+      "color": "text-red-700",
+      "enabled": true
+    },
+    {
+      "id": "autre",
+      "name": "Autre site / Grossiste",
+      "logoText": "🌍 AUTRE",
+      "bg": "bg-rose-700 text-white",
+      "border": "border-rose-600",
+      "color": "text-rose-700",
+      "enabled": true
+    }
+  ],
+  "shippingModes": [
+    {
+      "id": "air",
+      "name": "Voie Aérienne (Fret Aérien)",
+      "duration": "Au plus 1 mois",
+      "description": "Expédition rapide par avion • Idéal pour vêtements, chaussures et articles légers"
+    },
+    {
+      "id": "sea",
+      "name": "Voie Maritime (Bateau)",
+      "duration": "2 à 3 mois",
+      "description": "Expédition par conteneur maritime • Idéal pour colis volumineux ou lourds"
+    }
+  ],
+  "paymentInstructions": {
+    "title": "Instructions de Règlement de l'Acompte",
+    "instructionsText": "Pour valider votre réservation et lancer l'achat immédiat de vos articles auprès des fournisseurs, veuillez effectuer le transfert de votre acompte sur l'un de nos comptes Mobile Money officiels ci-dessous. Mentionnez impérativement votre N° de ticket en motif de transaction.",
+    "accounts": [
+      {
+        "id": "acc-1",
+        "operator": "MTN Mobile Money Bénin",
+        "number": "0169438252",
+        "holderName": "Christaline Shop",
+        "badgeColor": "bg-yellow-400 text-stone-900 border-yellow-500"
+      }
+    ],
+    "confirmationNote": "Une fois le transfert effectué, veuillez nous envoyer la capture d'écran ou le SMS de confirmation sur notre WhatsApp pour validation immédiate de votre commande."
+  },
+  "heroTitle": "",
+  "heroSubtitle": "",
+  "customDomain": "",
+  "teamManagers": []
+}

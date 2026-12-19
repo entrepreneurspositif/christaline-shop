@@ -23,6 +23,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { setClientAuth } from '@/lib/authClient';
+import { SITE_TEMPLATES, SiteTemplateId } from '@/lib/settings';
 
 function slugifyPreview(val: string): string {
   return val
@@ -43,6 +44,7 @@ export default function CreerBoutiquePage() {
   const [ownerEmail, setOwnerEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [planTier, setPlanTier] = useState<'pro' | 'agence'>('pro');
+  const [siteTemplate, setSiteTemplate] = useState<SiteTemplateId>('luxe_atelier');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -87,7 +89,8 @@ export default function CreerBoutiquePage() {
           ownerPhone: ownerPhone.trim(),
           ownerEmail: ownerEmail.trim(),
           adminPassword: adminPassword.trim() || undefined,
-          planTier
+          planTier,
+          siteTemplate
         })
       });
 
@@ -268,6 +271,46 @@ export default function CreerBoutiquePage() {
                       </div>
                       <p className="text-[11px] text-stone-500 mt-1">Domaine perso, multi-hubs &amp; multi-gestionnaires.</p>
                     </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
+                    Template de votre site client (modifiable à tout moment)
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {SITE_TEMPLATES.map((tpl) => {
+                      const active = siteTemplate === tpl.id;
+                      return (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          onClick={() => setSiteTemplate(tpl.id)}
+                          className={`p-3 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                            active
+                              ? 'border-[#1C1716] bg-white shadow-xs'
+                              : 'border-[#EAE1DA] bg-[#FAF7F5] hover:border-stone-300'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1 mb-1.5">
+                            <div className="flex items-center gap-1">
+                              {tpl.previewColors.map((c, idx) => (
+                                <span
+                                  key={idx}
+                                  className="w-3 h-3 rounded-full border border-stone-300"
+                                  style={{ backgroundColor: c }}
+                                />
+                              ))}
+                            </div>
+                            <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-stone-100 text-stone-700">
+                              {tpl.badge}
+                            </span>
+                          </div>
+                          <div className="text-xs font-black text-[#1C1716]">{tpl.name}</div>
+                          <p className="text-[10px] text-stone-500 mt-0.5 leading-snug">{tpl.tagline}</p>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

@@ -550,33 +550,66 @@ export default function Home() {
     }
   ];
 
+  const activeTemplate = settings?.siteTemplate || 'luxe_atelier';
+  const tplTheme =
+    activeTemplate === 'cargo_pro'
+      ? {
+          pageBg: 'bg-slate-50',
+          heroSection: 'bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 text-white border-b border-sky-800/60',
+          badge: 'bg-sky-500/20 border-sky-400/40 text-sky-200',
+          titleText: 'text-white',
+          subtitleText: 'text-slate-300',
+          ctaPrimary: 'bg-sky-500 hover:bg-sky-400 text-slate-950',
+          ctaSecondary: 'bg-white/10 hover:bg-white/20 text-white border-white/20',
+          stepNum: 'text-sky-600/40'
+        }
+      : activeTemplate === 'tropical_market'
+        ? {
+            pageBg: 'bg-emerald-50/30',
+            heroSection: 'bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white border-b border-emerald-700',
+            badge: 'bg-emerald-400/20 border-emerald-300/40 text-emerald-100',
+            titleText: 'text-white',
+            subtitleText: 'text-emerald-100/90',
+            ctaPrimary: 'bg-rose-500 hover:bg-rose-400 text-white',
+            ctaSecondary: 'bg-white/15 hover:bg-white/25 text-white border-white/25',
+            stepNum: 'text-emerald-600/40'
+          }
+        : {
+            pageBg: 'bg-[#FAF7F5]',
+            heroSection: 'bg-editorial-ivory border-b border-[#EAE1DA]',
+            badge: 'bg-white border-[#EAE1DA] text-[#9F1239]',
+            titleText: 'text-[#1C1716]',
+            subtitleText: 'text-stone-600',
+            ctaPrimary: 'bg-[#9F1239] hover:bg-[#881337] text-white',
+            ctaSecondary: 'bg-white hover:bg-[#F4EFEA] text-[#1C1716] border-[#EAE1DA]',
+            stepNum: 'text-[#D49A35]/50'
+          };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F5]">
+    <div className={`min-h-screen flex flex-col ${tplTheme.pageBg}`}>
       <Navbar />
 
       <main className="flex-1 space-y-20 pb-24">
-        <section className="relative overflow-hidden bg-editorial-ivory pt-10 sm:pt-16 pb-16 sm:pb-20 border-b border-[#EAE1DA]">
+        <section className={`relative overflow-hidden pt-10 sm:pt-16 pb-16 sm:pb-20 ${tplTheme.heroSection}`}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-                <div className="inline-flex items-center gap-2 bg-white border border-[#EAE1DA] shadow-2xs px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] uppercase text-[#9F1239]">
-                  <Globe className="w-3.5 h-3.5 text-[#B47B1D]" />
-                  <span>{settings?.storeName || 'Espace Import'} • Commandes Internationales</span>
+                <div className={`inline-flex items-center gap-2 border shadow-2xs px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] uppercase ${tplTheme.badge}`}>
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>{settings?.storeName || 'Espace Import'} • {settings?.defaultCity || 'Cotonou'}</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl font-black text-[#1C1716] font-serif tracking-tight leading-[1.12]">
+                <h1 className={`text-3xl sm:text-5xl font-black font-serif tracking-tight leading-[1.12] ${tplTheme.titleText}`}>
                   {settings?.heroTitle ? (
                     settings.heroTitle
                   ) : (
                     <>
-                      Commandez depuis la <span className="text-[#9F1239]">Chine</span>, la{' '}
-                      <span className="text-[#B47B1D]">France</span> &amp; la{' '}
-                      <span className="text-[#9F1239]">Turquie</span>
+                      Commandez depuis la Chine, la France &amp; la Turquie avec {settings?.storeName || 'votre agence'}
                     </>
                   )}
                 </h1>
 
-                <p className="text-sm sm:text-lg text-stone-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                <p className={`text-sm sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed ${tplTheme.subtitleText}`}>
                   {settings?.heroSubtitle ||
                     'Envoyez les liens de vos articles (1688, Shein, Temu, Zara, Amazon, Trendyol...), recevez votre devis en FCFA et suivez votre colis en temps réel.'}
                 </p>
@@ -584,16 +617,16 @@ export default function Home() {
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-3">
                   <a
                     href="#commander"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#9F1239] hover:bg-[#881337] text-white font-bold px-7 py-4 rounded-full text-sm shadow-lg transition-all"
+                    className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 font-bold px-7 py-4 rounded-full text-sm shadow-lg transition-all ${tplTheme.ctaPrimary}`}
                   >
-                    <Sparkles className="w-4 h-4 text-[#E5B85C]" />
+                    <Sparkles className="w-4 h-4" />
                     <span>Passer une commande</span>
                   </a>
                   <Link
                     href={`${prefix}/suivi`}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F4EFEA] text-[#1C1716] font-bold px-6 py-4 rounded-full text-sm border border-[#EAE1DA] transition-all"
+                    className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 font-bold px-6 py-4 rounded-full text-sm border transition-all ${tplTheme.ctaSecondary}`}
                   >
-                    <Search className="w-4 h-4 text-[#9F1239]" />
+                    <Search className="w-4 h-4" />
                     <span>Suivre mon ticket</span>
                   </Link>
                 </div>

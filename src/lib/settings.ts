@@ -60,6 +60,38 @@ export interface PricingConfig {
   };
 }
 
+export type SiteTemplateId = 'luxe_atelier' | 'cargo_pro' | 'tropical_market';
+
+export const SITE_TEMPLATES: Array<{
+  id: SiteTemplateId;
+  name: string;
+  tagline: string;
+  badge: string;
+  previewColors: [string, string, string];
+}> = [
+  {
+    id: 'luxe_atelier',
+    name: 'Luxe & Éditorial',
+    tagline: 'Ivoire, Bordeaux & Or — idéal Personal Shoppers Mode, Beauté & Europe.',
+    badge: 'Par défaut',
+    previewColors: ['#FAF7F5', '#9F1239', '#D49A35']
+  },
+  {
+    id: 'cargo_pro',
+    name: 'Cargo & Transit Pro',
+    tagline: 'Bleu Nuit & Cyan — idéal Transitaires, Fret Aérien/Maritime Chine & Turquie.',
+    badge: 'Logistique',
+    previewColors: ['#0F172A', '#0284C7', '#F59E0B']
+  },
+  {
+    id: 'tropical_market',
+    name: 'Shop Dynamique',
+    tagline: 'Émeraude & Corail — idéal Ventes Groupées, Shein, Temu & 1688.',
+    badge: 'E-commerce',
+    previewColors: ['#ECFDF5', '#047857', '#E11D48']
+  }
+];
+
 export interface TeamManager {
   id: string;
   name: string;
@@ -69,6 +101,7 @@ export interface TeamManager {
 
 export interface AppSettings {
   storeName: string;
+  siteTemplate?: SiteTemplateId;
   heroTitle?: string;
   heroSubtitle?: string;
   customDomain?: string;
