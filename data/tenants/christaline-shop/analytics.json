@@ -475,6 +475,76 @@
       "sessionId": "sess_atro8hn_mxtrkqyj",
       "id": "ev_1797647480059_zrvhq",
       "timestamp": "2026-12-19T02:31:20.059Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/s/christaline-shop",
+      "referrer": "",
+      "utmSource": "direct",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_whu293c_mxtsl7lh",
+      "id": "ev_1797649120229_0zbgv",
+      "timestamp": "2026-12-19T02:58:40.229Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/s/christaline-shop/admin",
+      "referrer": "",
+      "utmSource": "direct",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_vmohj9a_mxtrfgw1",
+      "id": "ev_1797649120246_fj508",
+      "timestamp": "2026-12-19T02:58:40.246Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/admin",
+      "referrer": "",
+      "utmSource": "direct",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_oxlreoy_mxtqw34j",
+      "id": "ev_1797649120252_i3gpo",
+      "timestamp": "2026-12-19T02:58:40.252Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/s/christaline-shop/admin",
+      "referrer": "http://localhost:3002/admin",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_3d66t9b_mxtrogkc",
+      "id": "ev_1797649120573_kzvmp",
+      "timestamp": "2026-12-19T02:58:40.573Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/admin",
+      "referrer": "http://localhost:3002/admin",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_atro8hn_mxtrkqyj",
+      "id": "ev_1797649120587_0losa",
+      "timestamp": "2026-12-19T02:58:40.587Z"
     }
   ]
 }

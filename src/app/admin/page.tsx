@@ -1726,7 +1726,7 @@ export default function AdminPage() {
         )}
         
         {/* BANDEAU EN-TÊTE ADMIN AVEC ONGLETS */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-stone-200 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-stone-200 flex flex-col gap-5">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-md border border-rose-200">
@@ -1765,8 +1765,8 @@ export default function AdminPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-1">
-            {/* Boutons d'onglets (titres courts & scroll mobile) */}
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+            {/* Boutons d'onglets affichés sur plusieurs lignes sans carrousel */}
             <button
               onClick={() => setActiveAdminTab('tickets')}
               className={`px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${

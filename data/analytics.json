@@ -5380,6 +5380,62 @@
       "sessionId": "sess_nc31ghi_mxtpdy2i",
       "id": "ev_1797647480185_yb8s9",
       "timestamp": "2026-12-19T02:31:20.185Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/admin",
+      "referrer": "http://localhost:3002/super-admin",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_ri6ibct_mxtpdgbz",
+      "id": "ev_1797649120257_32bhg",
+      "timestamp": "2026-12-19T02:58:40.257Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/super-admin",
+      "referrer": "http://localhost:3002/super-admin",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_kfthd2q_mxtqs4o7",
+      "id": "ev_1797649120275_ppqq7",
+      "timestamp": "2026-12-19T02:58:40.275Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/admin",
+      "referrer": "http://localhost:3002/admin",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_yzpf1g9_mxtmf8kr",
+      "id": "ev_1797649120453_61nn1",
+      "timestamp": "2026-12-19T02:58:40.453Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/super-admin",
+      "referrer": "http://localhost:3002/super-admin",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_8alngzn_mxtpehak",
+      "id": "ev_1797649120568_ovegz",
+      "timestamp": "2026-12-19T02:58:40.568Z"
     }
   ]
 }
