@@ -275,7 +275,7 @@ export function generateRandomAdminPassword(): string {
   for (let i = 0; i < 6; i++) {
     randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  return `CS-${randomPart}`;
+  return `KS-${randomPart}`;
 }
 
 /**

@@ -82,7 +82,7 @@ export async function POST(request: Request) {
 
     const adminPassword =
       requestedPassword ||
-      `CS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      `KS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
     const globalSub = await readSubscriptionDataAsync();
     const now = Date.now();

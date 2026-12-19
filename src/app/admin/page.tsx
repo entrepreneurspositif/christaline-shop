@@ -1532,7 +1532,7 @@ export default function AdminPage() {
                   className="w-full px-4 py-3 rounded-xl bg-stone-900 border border-stone-700 text-white text-sm focus:border-rose-500 outline-hidden text-center font-mono tracking-wider"
                 />
                 <p className="text-[11px] text-stone-500 mt-2">
-                  Saisissez votre code d&apos;accès (ex : <code>CS-XXXXXX</code>)
+                  Saisissez votre code d&apos;accès (ex : <code>KS-XXXXXX</code>)
                 </p>
               </div>
 

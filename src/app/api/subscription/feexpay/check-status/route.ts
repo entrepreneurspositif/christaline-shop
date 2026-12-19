@@ -70,7 +70,7 @@ export async function POST(request: Request) {
         const currentExp = new Date(tenant.subscriptionExpiresAt).getTime();
         const baseTime = currentExp > Date.now() ? currentExp : Date.now();
         const newExpiresAt = new Date(baseTime + durationDays * 24 * 60 * 60 * 1000).toISOString();
-        const newPassword = `CS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+        const newPassword = `KS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
         const record = {
           id: `pay_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,

@@ -116,7 +116,7 @@ export async function POST(request: Request) {
       if (!tenant) {
         return NextResponse.json({ success: false, error: 'Espace introuvable' }, { status: 404 });
       }
-      const newPassword = `CS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      const newPassword = `KS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       await saveTenantAsync({
         ...tenant,
         adminPassword: newPassword
