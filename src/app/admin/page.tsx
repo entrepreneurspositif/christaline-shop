@@ -757,6 +757,13 @@ export default function AdminPage() {
         isSuperAdmin: data.isSuperAdmin
       });
       refreshSettings();
+      if (typeof window !== 'undefined' && data.tenantSlug && data.tenantSlug !== 'christaline') {
+        const expectedPath = `/s/${data.tenantSlug}/admin`;
+        if (!window.location.pathname.startsWith(`/s/${data.tenantSlug}`)) {
+          window.location.href = expectedPath;
+          return;
+        }
+      }
       fetchTickets();
       fetchSettings();
       fetchGroupBuys();
@@ -1662,6 +1669,61 @@ export default function AdminPage() {
       )}
 
       <main className={`flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8 ${isMobileMode ? 'pb-28 pt-4' : ''}`}>
+        {/* BANDEAU SITE DÉDIÉ DE L'ADMIN */}
+        {subscriptionInfo?.tenantSlug && subscriptionInfo.tenantSlug !== 'christaline' ? (
+          <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
+                <Globe className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[11px] font-black uppercase tracking-wider text-stone-500">
+                  Votre Site Client Dédié ({subscriptionInfo.tenantName || settings?.storeName})
+                </div>
+                <code className="text-xs font-mono font-bold text-rose-700">
+                  {typeof window !== 'undefined'
+                    ? `${window.location.origin}/s/${subscriptionInfo.tenantSlug}`
+                    : `/s/${subscriptionInfo.tenantSlug}`}
+                </code>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const url = `${window.location.origin}/s/${subscriptionInfo.tenantSlug}`;
+                  navigator.clipboard.writeText(url);
+                  alert('Lien de votre site copié !');
+                }}
+                className="px-3 py-2 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-stone-800 text-xs font-bold cursor-pointer"
+              >
+                Copier le lien
+              </button>
+              <a
+                href={`/s/${subscriptionInfo.tenantSlug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <span>Ouvrir mon site</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900">
+            <div>
+              <strong>Mode Plateforme Principale :</strong> Chaque importateur obtient son propre site séparé (<code>/s/son-nom</code>) en créant son espace.
+            </div>
+            <Link
+              href="/creer-boutique"
+              target="_blank"
+              className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 text-center"
+            >
+              Créer un espace dédié →
+            </Link>
+          </div>
+        )}
         
         {/* BANDEAU EN-TÊTE ADMIN AVEC ONGLETS */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xs border border-stone-200 flex flex-col md:flex-row md:items-center justify-between gap-6">

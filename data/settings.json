@@ -1,5 +1,19 @@
 {
-  "storeName": "KargoSpace",
+  "storeName": "Christaline",
+  "homepageFlyerUrl": "/images/christaline-flyer.jpg",
+  "pricingConfig": {
+    "airRatePerKgCFA": 8500,
+    "seaRatePerCbmCFA": 250000,
+    "commissionPercent": 10,
+    "defaultDepositPercent": 60,
+    "minServiceFeeCFA": 1000,
+    "exchangeRates": {
+      "EUR": 660,
+      "USD": 620,
+      "CNY": 90,
+      "TRY": 20
+    }
+  },
   "phone": "0154072488",
   "whatsappNumber": "2290154072488",
   "whatsappGroupLink": "",
@@ -134,5 +148,9 @@
       }
     ],
     "confirmationNote": "Une fois le transfert effectué, veuillez nous envoyer la capture d'écran ou le SMS de confirmation sur notre WhatsApp pour validation immédiate de votre commande."
-  }
+  },
+  "heroTitle": "",
+  "heroSubtitle": "",
+  "customDomain": "",
+  "teamManagers": []
 }

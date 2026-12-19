@@ -72,14 +72,25 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  // 4. Page racine sur le domaine principal -> boutique par défaut "christaline"
+  // 4. Pages partagées sur le domaine principal : préserver le cookie cs_tenant s'il pointe déjà vers un espace marchand
+  const preserveTenantOnPath =
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/ventes-groupees') ||
+    pathname.startsWith('/suivi') ||
+    pathname.startsWith('/ticket');
+  const existingCookie = request.cookies.get(TENANT_COOKIE)?.value;
+  const resolvedSlug =
+    preserveTenantOnPath && existingCookie
+      ? (normalizeSlug(existingCookie) || DEFAULT_TENANT_ID)
+      : DEFAULT_TENANT_ID;
+
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set(TENANT_HEADER, DEFAULT_TENANT_ID);
+  requestHeaders.set(TENANT_HEADER, resolvedSlug);
 
   const response = NextResponse.next({
     request: { headers: requestHeaders }
   });
-  response.cookies.set(TENANT_COOKIE, DEFAULT_TENANT_ID, {
+  response.cookies.set(TENANT_COOKIE, resolvedSlug, {
     path: '/',
     sameSite: 'lax'
   });
