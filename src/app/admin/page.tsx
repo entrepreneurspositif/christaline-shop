@@ -88,6 +88,7 @@ export default function AdminPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
+  const [loginSlug, setLoginSlug] = useState('');
   const [authError, setAuthError] = useState('');
   const [isMobileMode, setIsMobileMode] = useState(false);
 
@@ -266,11 +267,19 @@ export default function AdminPage() {
           });
         }
 
-        // VERROU STRICT : Si l'abonnement a expiré et que l'utilisateur n'est pas Super Admin,
-        // l'accès au tableau de bord est INTERDIT. On purge la session locale et on bloque tout chargement !
-        if (status?.isExpired && !isSuperAdminFlag) {
+        // VERROU STRICT : Si l'abonnement d'un espace spécifique (non racine) a expiré et que l'utilisateur n'est pas Super Admin,
+        // l'accès au tableau de bord est INTERDIT. Sur /admin racine, on laisse toujours l'écran de connexion multi-espaces s'afficher.
+        const isSpecificTenant = Boolean(status?.tenantSlug && status.tenantSlug !== 'christaline');
+        if (status?.isExpired && isSpecificTenant && !isSuperAdminFlag) {
           setIsAuthenticated(false);
           setClientAuth('none');
+          setCheckingAuth(false);
+          return;
+        }
+
+        // Si on est sur /admin racine sans session active, afficher le formulaire de connexion multi-espaces
+        if (!isSpecificTenant && !isAuth && !isSuperAdminFlag) {
+          setIsAuthenticated(false);
           setCheckingAuth(false);
           return;
         }
@@ -706,7 +715,10 @@ export default function AdminPage() {
       const res = await fetch('/api/subscription/admin-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: password.trim() })
+        body: JSON.stringify({
+          password: password.trim(),
+          tenantSlug: loginSlug.trim() || undefined
+        })
       });
 
       const data = await res.json();
@@ -716,8 +728,11 @@ export default function AdminPage() {
           isExpired: true,
           expiresAt: data.expiresAt || new Date().toISOString(),
           daysRemaining: 0,
-          monthlyFeeCFA: data.monthlyFeeCFA || 15000,
-          subscriptionDurationDays: data.subscriptionDurationDays || 30
+          monthlyFeeCFA: data.monthlyFeeCFA || 5000,
+          subscriptionDurationDays: data.subscriptionDurationDays || 30,
+          planTier: data.planTier,
+          tenantSlug: data.tenantSlug || loginSlug.trim() || subscriptionInfo?.tenantSlug,
+          tenantName: data.tenantName
         });
         setShowRenewalModal(true);
         setAuthError(data.error || 'Votre abonnement a expiré. Veuillez le renouveler avec FeexPay.');
@@ -734,10 +749,14 @@ export default function AdminPage() {
         isExpired: false,
         expiresAt: data.expiresAt,
         daysRemaining: data.daysRemaining || 30,
-        monthlyFeeCFA: data.monthlyFeeCFA || 15000,
+        monthlyFeeCFA: data.monthlyFeeCFA || 5000,
         subscriptionDurationDays: data.subscriptionDurationDays || 30,
+        planTier: data.planTier,
+        tenantSlug: data.tenantSlug,
+        tenantName: data.tenantName,
         isSuperAdmin: data.isSuperAdmin
       });
+      refreshSettings();
       fetchTickets();
       fetchSettings();
       fetchGroupBuys();
@@ -1300,8 +1319,13 @@ export default function AdminPage() {
     ))
   );
 
-  // 2. ÉCRAN PAYWALL BLOQUANT SI EXPIRÉ (ET NON SUPER ADMIN)
-  if (subscriptionInfo?.isExpired && !isSuperAdminUser) {
+  // 2. ÉCRAN PAYWALL BLOQUANT SI EXPIRÉ (UNIQUEMENT POUR UN ESPACE SPÉCIFIQUE EXPIRÉ, PAS SUR /admin RACINE MULTI-ESPACES)
+  const isSpecificExpiredTenant = Boolean(
+    subscriptionInfo?.isExpired &&
+    subscriptionInfo?.tenantSlug &&
+    subscriptionInfo.tenantSlug !== 'christaline'
+  );
+  if (isSpecificExpiredTenant && !isSuperAdminUser) {
     return (
       <div className="min-h-screen flex flex-col bg-stone-900 text-stone-100">
         {isMobileMode ? (
@@ -1468,10 +1492,10 @@ export default function AdminPage() {
 
             <div>
               <h1 className="text-2xl font-black text-white font-serif">
-                Espace Administrateur • Gestion Boutique
+                Espace Administrateur • {subscriptionInfo?.tenantSlug && subscriptionInfo.tenantSlug !== 'christaline' ? (subscriptionInfo.tenantName || subscriptionInfo.tenantSlug) : 'KargoSpace'}
               </h1>
               <p className="text-xs text-stone-400 mt-1">
-                Chiffrage des devis, gestion des précommandes et suivi des colis
+                Connectez-vous à votre espace de gestion (tarifs, devis, ventes groupées et suivi colis)
               </p>
             </div>
 
@@ -1483,6 +1507,21 @@ export default function AdminPage() {
             )}
 
             <form onSubmit={handleLogin} className="space-y-4">
+              {(!subscriptionInfo?.tenantSlug || subscriptionInfo.tenantSlug === 'christaline') && (
+                <div className="text-left">
+                  <label className="block text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-1">
+                    Identifiant de votre espace (optionnel)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ex: afrocargo (ou laissez vide avec votre code unique)"
+                    value={loginSlug}
+                    onChange={(e) => setLoginSlug(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-700 text-white text-xs focus:border-rose-500 outline-hidden font-mono"
+                  />
+                </div>
+              )}
+
               <div>
                 <input
                   type="password"
@@ -1493,7 +1532,7 @@ export default function AdminPage() {
                   className="w-full px-4 py-3 rounded-xl bg-stone-900 border border-stone-700 text-white text-sm focus:border-rose-500 outline-hidden text-center font-mono tracking-wider"
                 />
                 <p className="text-[11px] text-stone-500 mt-2">
-                  Saisissez votre code d'accès boutique (ex : <code>CS-XXXXXX</code>)
+                  Saisissez votre code d&apos;accès (ex : <code>CS-XXXXXX</code>)
                 </p>
               </div>
 

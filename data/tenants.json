@@ -6,14 +6,15 @@
     "ownerName": "Administration Christaline",
     "ownerEmail": "contact@christalineshop.com",
     "ownerPhone": "0154072488",
-    "adminPassword": "CS-KHKJ4U",
-    "plan": "expired",
+    "adminPassword": "CS-IJDURZ",
+    "plan": "active",
     "trialEndsAt": "2026-10-20T00:00:00.000Z",
-    "subscriptionExpiresAt": "2026-10-20T00:00:00.000Z",
+    "subscriptionExpiresAt": "2027-01-18T01:33:35.791Z",
     "monthlyFeeCFA": 15000,
     "subscriptionDurationDays": 7,
     "createdAt": "2026-12-18T23:41:11.223Z",
     "paymentHistory": [],
-    "planTier": "agence"
+    "planTier": "agence",
+    "maintenanceMode": false
   }
 ]

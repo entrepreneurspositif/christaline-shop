@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { readSubscriptionDataAsync, verifyAdminLoginAsync } from '@/lib/subscriptionServer';
-import { checkRateLimit, getClientIp, safeCompare, setSessionCookie } from '@/lib/security';
-import { resolveCurrentTenant } from '@/lib/tenantContext';
-import { computeTenantStatus, DEFAULT_TENANT_ID } from '@/lib/tenantsServer';
+import { checkRateLimit, getClientIp, safeCompare, setSessionCookie, sanitizeString } from '@/lib/security';
+import { resolveCurrentTenant, TENANT_COOKIE } from '@/lib/tenantContext';
+import { computeTenantStatus, DEFAULT_TENANT_ID, getAllTenantsAsync, getTenantBySlugAsync } from '@/lib/tenantsServer';
 
 export async function POST(request: Request) {
   try {
@@ -20,13 +20,21 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const { password } = body;
+    const requestedSlug = sanitizeString(body?.tenantSlug, 40).toLowerCase();
 
     if (!password || typeof password !== 'string') {
       return NextResponse.json({ success: false, error: 'Mot de passe requis' }, { status: 400 });
     }
 
     const cleanPassword = password.trim();
-    const tenant = await resolveCurrentTenant();
+    let tenant = requestedSlug ? await getTenantBySlugAsync(requestedSlug) : await resolveCurrentTenant();
+    if (requestedSlug && !tenant) {
+      return NextResponse.json(
+        { success: false, error: `Aucun espace trouvé avec l'identifiant "${requestedSlug}".` },
+        { status: 404 }
+      );
+    }
+
     const globalSub = await readSubscriptionDataAsync();
 
     // 1. Super Admin accès permanent
@@ -38,9 +46,22 @@ export async function POST(request: Request) {
         daysRemaining: 30,
         monthlyFeeCFA: tenant?.monthlyFeeCFA || globalSub.monthlyFeeCFA,
         subscriptionDurationDays: tenant?.subscriptionDurationDays || globalSub.subscriptionDurationDays || 30,
-        isSuperAdmin: true
+        isSuperAdmin: true,
+        tenantSlug: tenant?.slug || DEFAULT_TENANT_ID,
+        tenantName: tenant?.name || 'KargoSpace'
       });
       return setSessionCookie(response, 'super-admin', cleanPassword, tenant?.id || DEFAULT_TENANT_ID);
+    }
+
+    // Si on est sur /admin racine sans slug saisi, rechercher automatiquement l'espace correspondant au code
+    if ((!tenant || tenant.id === DEFAULT_TENANT_ID) && !requestedSlug) {
+      const allTenants = await getAllTenantsAsync();
+      const matched = allTenants.find(
+        (t) => t.id !== DEFAULT_TENANT_ID && safeCompare(cleanPassword, t.adminPassword)
+      );
+      if (matched) {
+        tenant = matched;
+      }
     }
 
     // 2. Boutique SaaS spécifique
@@ -53,19 +74,26 @@ export async function POST(request: Request) {
         return NextResponse.json({
           success: false,
           expired: true,
-          error: 'Cette boutique a été suspendue par la direction SaaS. Veuillez contacter le support.'
+          tenantSlug: tenant.slug,
+          tenantName: tenant.name,
+          error: 'Cet espace a été suspendu par la direction SaaS. Veuillez contacter le support.'
         }, { status: 403 });
       }
       if (st.isExpired) {
-        return NextResponse.json({
+        const res = NextResponse.json({
           success: false,
           expired: true,
           expiresAt: tenant.subscriptionExpiresAt,
           daysRemaining: 0,
           monthlyFeeCFA: tenant.monthlyFeeCFA || globalSub.monthlyFeeCFA,
           subscriptionDurationDays: tenant.subscriptionDurationDays || globalSub.subscriptionDurationDays || 30,
+          planTier: tenant.planTier || 'pro',
+          tenantSlug: tenant.slug,
+          tenantName: tenant.name,
           error: `Votre essai ou abonnement (${tenant.name}) a expiré le ${new Date(tenant.subscriptionExpiresAt).toLocaleDateString('fr-FR')}. Réglez ${(tenant.monthlyFeeCFA || globalSub.monthlyFeeCFA).toLocaleString('fr-FR')} FCFA via FeexPay pour continuer.`
         }, { status: 403 });
+        res.cookies.set(TENANT_COOKIE, tenant.slug, { path: '/', sameSite: 'lax' });
+        return res;
       }
 
       const response = NextResponse.json({
@@ -75,10 +103,12 @@ export async function POST(request: Request) {
         daysRemaining: st.daysRemaining,
         monthlyFeeCFA: tenant.monthlyFeeCFA || globalSub.monthlyFeeCFA,
         subscriptionDurationDays: tenant.subscriptionDurationDays || globalSub.subscriptionDurationDays || 30,
+        planTier: tenant.planTier || 'pro',
         isSuperAdmin: false,
         tenantSlug: tenant.slug,
         tenantName: tenant.name
       });
+      response.cookies.set(TENANT_COOKIE, tenant.slug, { path: '/', sameSite: 'lax' });
       return setSessionCookie(response, 'admin', cleanPassword, tenant.id);
     }
 
