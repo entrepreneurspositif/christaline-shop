@@ -8,6 +8,7 @@ import {
   PLATFORM_CONFIG 
 } from '@/lib/types';
 import { AppSettings, PaymentAccount, getWhatsAppDirectUrl } from '@/lib/settings';
+import TicketReceiptButton from '@/components/TicketReceiptButton';
 import { 
   ShoppingBag, 
   Truck, 
@@ -160,14 +161,14 @@ export default function TicketTrackingView({ ticket }: Props) {
             <span>{copiedLink ? 'Copié !' : 'Partager'}</span>
           </button>
 
-          <button
-            onClick={printPage}
+          <TicketReceiptButton
+            ticket={ticket}
+            storeName={settings?.storeName || 'KargoSpace'}
+            phone={settings?.whatsappNumber || settings?.phone || ''}
+            city={settings?.defaultCity || 'Cotonou'}
+            label="Reçu / Facture PDF"
             className="flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-stone-200 transition-colors cursor-pointer"
-            title="Imprimer / Sauvegarder PDF"
-          >
-            <Printer className="w-3.5 h-3.5 text-stone-600" />
-            <span>Imprimer</span>
-          </button>
+          />
         </div>
       </div>
 

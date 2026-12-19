@@ -10,7 +10,7 @@ import {
 } from '@/lib/security';
 import { resolveCurrentTenantSlug } from '@/lib/tenantContext';
 
-import { DEFAULT_TENANT_ID } from '@/lib/tenantsServer';
+import { DEFAULT_TENANT_ID, getTenantBySlugAsync } from '@/lib/tenantsServer';
 
 export async function GET() {
   try {
@@ -18,6 +18,8 @@ export async function GET() {
     const settings = await getSettingsAsync(tenantId);
     const session = await getVerifiedSession();
     const isPlatformRoot = tenantId === DEFAULT_TENANT_ID;
+    const tenant = !isPlatformRoot ? await getTenantBySlugAsync(tenantId) : null;
+    const maintenanceMode = Boolean(tenant?.maintenanceMode);
 
     // Ne jamais exposer les identifiants secrets Telegram aux visiteurs publics
     if (!session) {
@@ -29,10 +31,22 @@ export async function GET() {
           chatId: ''
         }
       };
-      return NextResponse.json({ success: true, settings: publicSettings, isPlatformRoot, tenantSlug: tenantId });
+      return NextResponse.json({
+        success: true,
+        settings: publicSettings,
+        isPlatformRoot,
+        tenantSlug: tenantId,
+        maintenanceMode
+      });
     }
 
-    return NextResponse.json({ success: true, settings, isPlatformRoot, tenantSlug: tenantId });
+    return NextResponse.json({
+      success: true,
+      settings,
+      isPlatformRoot,
+      tenantSlug: tenantId,
+      maintenanceMode
+    });
   } catch (error) {
     console.error('Error fetching settings:', error);
     return NextResponse.json({ success: false, error: 'Erreur paramètres' }, { status: 500 });

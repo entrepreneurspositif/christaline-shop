@@ -78,6 +78,7 @@ import {
 import { AnalyticsSummary, AnalyticsEvent } from '@/lib/analytics';
 import { useSettings } from '@/context/SettingsContext';
 import FeexPayRenewalModal from '@/components/FeexPayRenewalModal';
+import TicketReceiptButton from '@/components/TicketReceiptButton';
 import { setClientAuth } from '@/lib/authClient';
 import { DeliveredOrder } from '@/lib/deliveredOrdersData';
 import { WINNING_PRODUCTS_BENIN, WinningProduct } from '@/lib/winningProductsData';
@@ -1199,27 +1200,38 @@ export default function AdminPage() {
   };
 
   const generateClientWhatsAppMessage = (t: TicketOrder) => {
+    const storeTitle = settings?.storeName || 'KargoSpace';
+    const cityLabel = settings?.defaultCity || 'Cotonou';
+    const countryLabel = settings?.country || 'Bénin';
     const total = t.quote.grandTotalCFA > 0 ? `${new Intl.NumberFormat('fr-FR').format(t.quote.grandTotalCFA)} FCFA` : '';
     const deposit = t.quote.depositRequiredCFA > 0 ? `${new Intl.NumberFormat('fr-FR').format(t.quote.depositRequiredCFA)} FCFA` : '';
-    const currentUrl = typeof window !== 'undefined' ? `${window.location.origin}/ticket/${t.id}` : `https://christaline.shop/ticket/${t.id}`;
-    const modeLabel = t.shippingMode === 'sea' ? 'Voie Maritime (2 à 3 mois)' : 'Voie Aérienne (Au plus 1 mois)';
+    const currentUrl = typeof window !== 'undefined' ? `${window.location.origin}/ticket/${t.id}` : `https://kargospace.app/ticket/${t.id}`;
+    const modeLabel = t.tracking?.shippingMode === 'sea' ? 'Voie Maritime (2 à 3 mois)' : 'Voie Aérienne (Au plus 1 mois)';
 
-    let msg = `Bonjour ${t.client.name} ! 🌸\nC'est l'équipe Christaline Shop Bénin concernant votre ticket *${t.id}*.\n\n`;
+    let msg = `Bonjour ${t.client.name} !\nC'est l'équipe *${storeTitle}* concernant votre ticket *${t.id}*.\n\n`;
 
     if (t.quote.status === 'ready') {
       msg += `✨ Votre devis est prêt !\n`
         + `💰 Montant total de vos articles : *${total}*\n`
         + `💵 Acompte pour valider la commande : *${deposit}*\n`
-        + `📦 Mode de livraison : *${modeLabel}*\n\n`
-        + `👉 Consultez votre ticket et les instructions de paiement Mobile Money ici :\n${currentUrl}\n\n`
-        + `Paiement accepté : MTN Mobile Money Bénin, Moov Money Bénin, Celtiis Cash.`;
+        + `📦 Mode d'expédition : *${modeLabel}*\n\n`
+        + `👉 Consultez votre ticket et réglez votre acompte ici :\n${currentUrl}`;
+    } else if (t.quote.status === 'ordered') {
+      msg += `🛒 Bonne nouvelle ! Votre commande a été passée auprès du fournisseur.\n`
+        + `👉 Suivez l'évolution en direct sur votre ticket :\n${currentUrl}`;
     } else if (t.quote.status === 'in_transit') {
-      msg += `🚢✈️ Bonne nouvelle ! Vos articles ont été expédiés (${modeLabel}) et sont en route vers le Bénin.\n`
-        + `👉 Suivez l'avancée de votre colis en direct sur votre ticket :\n${currentUrl}`;
+      msg += `🚢✈️ Vos articles ont été expédiés (${modeLabel}) et sont en route vers ${countryLabel}.\n`
+        + `👉 Suivez votre colis en direct :\n${currentUrl}`;
+    } else if (t.quote.status === 'customs') {
+      msg += `🛃 Votre colis est arrivé à ${cityLabel} et est en cours de dédouanement.\n`
+        + `👉 Suivez votre ticket :\n${currentUrl}`;
     } else if (t.quote.status === 'ready_for_pickup') {
-      msg += `🎉 Vos articles sont arrivés à Cotonou et sont prêts pour la livraison !\n`
-        + `💵 Solde restant à régler : ${new Intl.NumberFormat('fr-FR').format(t.quote.balanceRemainingCFA)} FCFA\n`
-        + `Merci de nous confirmer votre adresse exacte pour la remise du colis.`;
+      msg += `🎉 Vos articles sont arrivés à ${cityLabel} et sont prêts pour le retrait / livraison !\n`
+        + `💵 Solde restant à régler : *${new Intl.NumberFormat('fr-FR').format(t.quote.balanceRemainingCFA)} FCFA*\n`
+        + `Merci de nous confirmer votre disponibilité ou adresse exacte.`;
+    } else if (t.quote.status === 'delivered') {
+      msg += `✅ Votre colis *${t.id}* a bien été livré ! Merci pour votre confiance envers *${storeTitle}*.\n`
+        + `👉 Détails et reçu : ${currentUrl}`;
     } else {
       msg += `📌 Mise à jour de votre commande : *${t.tracking.statusLabel}*\n`
         + `👉 Consultez l'état d'avancement ici : ${currentUrl}`;
@@ -5833,8 +5845,16 @@ export default function AdminPage() {
                   className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 fill-white" />
-                  <span>Notifier le client sur WhatsApp (Bénin)</span>
+                  <span>Notifier le client sur WhatsApp</span>
                 </a>
+
+                <TicketReceiptButton
+                  ticket={selectedTicket}
+                  storeName={settings?.storeName || 'KargoSpace'}
+                  phone={settings?.whatsappNumber || settings?.phone || ''}
+                  city={settings?.defaultCity || 'Cotonou'}
+                  label="Reçu PDF"
+                />
 
                 {(editStatus === 'delivered' || selectedTicket.quote?.status === 'delivered' || selectedTicket.tracking?.currentStatus === 'delivered') && (
                   <button

@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import OrderForm from '@/components/OrderForm';
+import QuoteEstimator from '@/components/QuoteEstimator';
 import { 
   Box,
   Crown, 
@@ -26,7 +27,8 @@ import {
   Layers,
   Zap,
   Send,
-  LogIn
+  LogIn,
+  Wrench
 } from 'lucide-react';
 import { useSettings } from '@/context/SettingsContext';
 import { formatPhoneNumber, getWhatsAppDirectUrl } from '@/lib/settings';
@@ -34,7 +36,20 @@ import { formatPhoneNumber, getWhatsAppDirectUrl } from '@/lib/settings';
 export default function Home() {
   const [quickTicketId, setQuickTicketId] = useState('');
   const [showFlyerModal, setShowFlyerModal] = useState(false);
-  const { settings, isPlatformRoot, tenantSlug } = useSettings();
+  const { settings, isPlatformRoot, tenantSlug, maintenanceMode } = useSettings();
+  const [verifiedAgencies, setVerifiedAgencies] = useState<Array<{ id: string; slug: string; name: string; ownerPhone: string }>>([]);
+
+  useEffect(() => {
+    if (!isPlatformRoot) return;
+    fetch('/api/saas/verified')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.agencies)) {
+          setVerifiedAgencies(d.agencies);
+        }
+      })
+      .catch(() => {});
+  }, [isPlatformRoot]);
 
   const importHubs = [
     {
@@ -412,6 +427,44 @@ export default function Home() {
             </div>
           </section>
 
+          {/* VITRINE AGENCES & TRANSITAIRES VÉRIFIÉS */}
+          {verifiedAgencies.length > 0 && (
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+              <div className="text-center space-y-2">
+                <div className="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 text-[#B47B1D] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
+                  <Crown className="w-3.5 h-3.5" />
+                  <span>Réseau Officiel KargoSpace</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black text-[#1C1716] font-serif">
+                  Agences &amp; Transitaires Vérifiés
+                </h2>
+                <p className="text-xs sm:text-sm text-stone-600">
+                  Des partenaires équipés de l&apos;offre Agence / Transitaire KargoSpace prêts à gérer vos importations.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {verifiedAgencies.map((ag) => (
+                  <Link
+                    key={ag.id}
+                    href={`/s/${ag.slug}`}
+                    className="bg-white rounded-3xl p-6 border border-[#EAE1DA] hover:border-[#D49A35] shadow-2xs hover:shadow-md transition-all flex items-center justify-between gap-4"
+                  >
+                    <div>
+                      <div className="font-bold text-[#1C1716] text-base flex items-center gap-1.5">
+                        <span>{ag.name}</span>
+                        <Crown className="w-4 h-4 text-[#D49A35]" />
+                      </div>
+                      <div className="text-xs font-mono text-stone-500 mt-1">{ag.ownerPhone}</div>
+                    </div>
+                    <span className="px-3 py-1.5 rounded-full bg-[#1C1716] text-white text-xs font-bold shrink-0">
+                      Visiter →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* FAQ SAAS */}
           <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="text-center space-y-2">
@@ -440,6 +493,39 @@ export default function Home() {
   // =========================================================================
   // 2. ESPACE MARCHAND ISOLÉ (/s/[slug] ou sous-domaine) : VITRINE DU CLIENT
   // =========================================================================
+  if (maintenanceMode) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FAF7F5]">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <div className="bg-white rounded-[2rem] border border-[#EAE1DA] shadow-xl max-w-lg w-full p-8 text-center space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-[#B47B1D] flex items-center justify-center mx-auto">
+              <Wrench className="w-8 h-8" />
+            </div>
+            <h1 className="text-2xl font-black font-serif text-[#1C1716]">
+              {settings?.storeName || 'Espace Import'} — Maintenance en cours
+            </h1>
+            <p className="text-sm text-stone-600 leading-relaxed">
+              Cet espace est temporairement en maintenance pour mise à jour de ses tarifs ou de son catalogue. Revenez dans quelques instants ou contactez-nous sur WhatsApp.
+            </p>
+            {settings?.whatsappNumber && (
+              <a
+                href={getWhatsAppDirectUrl(settings.whatsappNumber, `Bonjour ${settings?.storeName}, j'aimerais des informations sur votre service.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-6 py-3 rounded-full text-xs shadow-md"
+              >
+                <MessageCircle className="w-4 h-4 fill-white" />
+                <span>Contacter sur WhatsApp</span>
+              </a>
+            )}
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   const prefix = tenantSlug ? `/s/${tenantSlug}` : '';
   const steps = [
     {
@@ -582,6 +668,10 @@ export default function Home() {
               <p className="text-xs text-stone-600 leading-relaxed">{st.desc}</p>
             </div>
           ))}
+        </section>
+
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <QuoteEstimator pricingConfig={settings?.pricingConfig} storeName={settings?.storeName} />
         </section>
 
         <section id="commander" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
