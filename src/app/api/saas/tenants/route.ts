@@ -90,6 +90,60 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, message: 'Boutique supprimée.' });
     }
 
+    if (action === 'change_tier' && tenantId) {
+      const tenant = await getTenantBySlugAsync(tenantId);
+      if (!tenant) {
+        return NextResponse.json({ success: false, error: 'Espace introuvable' }, { status: 404 });
+      }
+      const nextTier = body?.planTier === 'agence' ? 'agence' : 'pro';
+      const customFee = Number(body?.monthlyFeeCFA);
+      const nextFee = customFee > 0 ? customFee : (nextTier === 'agence' ? 15000 : 5000);
+      await saveTenantAsync({
+        ...tenant,
+        planTier: nextTier,
+        monthlyFeeCFA: nextFee
+      });
+      return NextResponse.json({
+        success: true,
+        message: `Formule de "${tenant.name}" passée à ${nextTier === 'agence' ? 'Agence / Transitaire' : 'Abonnement Pro'} (${nextFee.toLocaleString('fr-FR')} FCFA/mois).`
+      });
+    }
+
+    if (action === 'reset_password' && tenantId) {
+      const tenant = await getTenantBySlugAsync(tenantId);
+      if (!tenant) {
+        return NextResponse.json({ success: false, error: 'Espace introuvable' }, { status: 404 });
+      }
+      const newPassword = `CS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      await saveTenantAsync({
+        ...tenant,
+        adminPassword: newPassword
+      });
+      return NextResponse.json({
+        success: true,
+        newPassword,
+        message: `Nouveau code Admin généré pour "${tenant.name}" : ${newPassword}`
+      });
+    }
+
+    if (action === 'toggle_maintenance' && tenantId) {
+      const tenant = await getTenantBySlugAsync(tenantId);
+      if (!tenant) {
+        return NextResponse.json({ success: false, error: 'Espace introuvable' }, { status: 404 });
+      }
+      const nextMaint = !tenant.maintenanceMode;
+      await saveTenantAsync({
+        ...tenant,
+        maintenanceMode: nextMaint
+      });
+      return NextResponse.json({
+        success: true,
+        message: nextMaint
+          ? `Mode maintenance activé pour "${tenant.name}".`
+          : `Mode maintenance désactivé pour "${tenant.name}".`
+      });
+    }
+
     const tenants = await getAllTenantsAsync();
     const enriched = tenants.map((t) => ({
       ...t,

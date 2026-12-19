@@ -17,6 +17,7 @@ export interface TenantRecord {
   adminPassword: string;
   plan: TenantPlanStatus;
   planTier?: TenantPlanTier;
+  maintenanceMode?: boolean;
   trialEndsAt: string;
   subscriptionExpiresAt: string;
   monthlyFeeCFA: number;

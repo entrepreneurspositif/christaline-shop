@@ -13,6 +13,7 @@ export async function POST(request: Request) {
     const phoneNumber = sanitizeString(body?.phoneNumber, 30);
     const operator = sanitizeString(body?.operator, 40);
     const forceConfirm = Boolean(body?.forceConfirm);
+    const targetPlanTier = body?.targetPlanTier === 'agence' ? 'agence' : body?.targetPlanTier === 'pro' ? 'pro' : undefined;
 
     if (!reference) {
       return NextResponse.json({ success: false, error: 'Référence requise' }, { status: 400 });
@@ -57,7 +58,12 @@ export async function POST(request: Request) {
 
     if (isSuccess) {
       const tenant = await resolveCurrentTenant();
-      const fee = tenant?.monthlyFeeCFA || data.monthlyFeeCFA || 1500;
+      const nextTier = targetPlanTier || tenant?.planTier || 'pro';
+      const fee = targetPlanTier === 'agence'
+        ? 15000
+        : targetPlanTier === 'pro'
+          ? 5000
+          : (tenant?.monthlyFeeCFA || data.monthlyFeeCFA || 5000);
 
       if (tenant && tenant.id !== DEFAULT_TENANT_ID) {
         const durationDays = tenant.subscriptionDurationDays || data.subscriptionDurationDays || 30;
@@ -82,6 +88,8 @@ export async function POST(request: Request) {
         await saveTenantAsync({
           ...tenant,
           plan: 'active',
+          planTier: nextTier,
+          monthlyFeeCFA: fee,
           adminPassword: newPassword,
           subscriptionExpiresAt: newExpiresAt,
           paymentHistory: [record, ...(tenant.paymentHistory || [])]

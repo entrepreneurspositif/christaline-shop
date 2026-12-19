@@ -6,11 +6,16 @@ import { resolveCurrentTenant } from '@/lib/tenantContext';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { phoneNumber, operator } = body;
+    const { phoneNumber, operator, targetPlanTier } = body;
 
     const data = await readSubscriptionDataAsync();
     const tenant = await resolveCurrentTenant();
-    const amount = tenant?.monthlyFeeCFA || data.monthlyFeeCFA || 1500;
+    const requestedTier = targetPlanTier === 'agence' ? 'agence' : targetPlanTier === 'pro' ? 'pro' : undefined;
+    const amount = requestedTier === 'agence'
+      ? 15000
+      : requestedTier === 'pro'
+        ? 5000
+        : (tenant?.monthlyFeeCFA || data.monthlyFeeCFA || 5000);
     const reference = `FP_CS_${Date.now()}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
     // Vérifier la configuration FeexPay
@@ -48,7 +53,7 @@ export async function POST(request: Request) {
         reference,
         shopId: feexpay.shopId,
         apiToken: feexpay.apiToken,
-        description: 'Abonnement Christaline',
+        description: 'Abonnement KargoSpace',
         callbackUrl: feexpay.callbackUrl || `${baseUrl}/api/subscription/feexpay/webhook`,
         merchantDomain: baseUrl
       });
@@ -67,6 +72,7 @@ export async function POST(request: Request) {
         success: true,
         reference: liveRes.reference || reference,
         amountCFA: amount,
+        targetPlanTier: requestedTier || tenant?.planTier || 'pro',
         isSandbox: false,
         mode: 'LIVE',
         status: liveRes.status || 'PENDING',
@@ -81,6 +87,7 @@ export async function POST(request: Request) {
       success: true,
       reference,
       amountCFA: amount,
+      targetPlanTier: requestedTier || tenant?.planTier || 'pro',
       isSandbox: true,
       mode: 'SANDBOX',
       status: 'PENDING',

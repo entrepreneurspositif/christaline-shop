@@ -216,12 +216,21 @@ export default function SuperAdminPage() {
   };
 
   const handleTenantAction = async (
-    action: 'extend_tenant' | 'suspend_tenant' | 'activate_tenant' | 'delete_tenant',
+    action:
+      | 'extend_tenant'
+      | 'suspend_tenant'
+      | 'activate_tenant'
+      | 'delete_tenant'
+      | 'change_tier'
+      | 'reset_password'
+      | 'toggle_maintenance',
     tenantId: string,
-    tenantName: string
+    tenantName: string,
+    extra?: Record<string, any>
   ) => {
     if (action === 'delete_tenant' && !confirm(`Supprimer définitivement la boutique "${tenantName}" ?`)) return;
     if (action === 'suspend_tenant' && !confirm(`Suspendre l'accès de "${tenantName}" ?`)) return;
+    if (action === 'reset_password' && !confirm(`Générer un nouveau code d'accès Admin pour "${tenantName}" ?`)) return;
 
     setActionSuccess(null);
     setActionError(null);
@@ -233,7 +242,8 @@ export default function SuperAdminPage() {
           masterPassword,
           action,
           tenantId,
-          days: 30
+          days: 30,
+          ...(extra || {})
         })
       });
       const data = await res.json();
@@ -546,17 +556,10 @@ export default function SuperAdminPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/admin"
-              target="_blank"
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-amber-600/20 hover:from-amber-500/30 hover:to-amber-600/30 border border-amber-500/40 text-amber-300 text-xs font-black transition-all flex items-center gap-2 shadow-xs active:scale-95"
-              title="Superviser l'espace boutique avec privilèges Super Admin"
-            >
-              <Crown className="w-4 h-4 text-amber-400" />
-              <span className="hidden sm:inline">Tableau de Bord Boutique (/admin)</span>
-              <span className="sm:hidden">Admin Boutique</span>
-              <ExternalLink className="w-3.5 h-3.5 text-amber-400/70" />
-            </Link>
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-900 border border-stone-800 text-stone-300 text-xs font-bold">
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+              <span>Maintenance centralisée</span>
+            </span>
 
             <button
               onClick={handleLogout}
@@ -656,6 +659,15 @@ export default function SuperAdminPage() {
                     </div>
 
                     <div className="text-[11px] text-stone-400 space-y-0.5">
+                      <div>
+                        Formule :{' '}
+                        <strong className={t.planTier === 'agence' ? 'text-amber-300' : 'text-emerald-300'}>
+                          {t.planTier === 'agence' ? 'Agence / Transitaire' : 'Abonnement Pro'} ({(t.monthlyFeeCFA || (t.planTier === 'agence' ? 15000 : 5000)).toLocaleString('fr-FR')} F/mois)
+                        </strong>
+                      </div>
+                      {t.maintenanceMode && (
+                        <div className="text-amber-400 font-bold">⚠ Mode maintenance actif</div>
+                      )}
                       <div>Gérant : <strong className="text-stone-200">{t.ownerName}</strong></div>
                       <div>Tél : <span className="font-mono text-stone-300">{t.ownerPhone}</span></div>
                       <div>Code : <code className="text-amber-300 bg-stone-900 px-1.5 py-0.5 rounded">{t.adminPassword}</code></div>
@@ -677,6 +689,28 @@ export default function SuperAdminPage() {
                       className="px-2.5 py-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-800 text-[10px] font-bold cursor-pointer"
                     >
                       +30j
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTenantAction('change_tier', t.id, t.name, { planTier: t.planTier === 'agence' ? 'pro' : 'agence' })}
+                      className="px-2.5 py-1.5 rounded-lg bg-purple-950 hover:bg-purple-900 text-purple-300 border border-purple-800 text-[10px] font-bold cursor-pointer"
+                      title="Basculer entre Abonnement Pro (5 000 F) et Agence / Transitaire (15 000 F)"
+                    >
+                      {t.planTier === 'agence' ? 'Passer Pro' : 'Passer Agence'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTenantAction('reset_password', t.id, t.name)}
+                      className="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-300 border border-stone-700 text-[10px] font-bold cursor-pointer"
+                    >
+                      Nouveau Code
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTenantAction('toggle_maintenance', t.id, t.name)}
+                      className="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700 text-[10px] font-bold cursor-pointer"
+                    >
+                      {t.maintenanceMode ? 'Fin Maint.' : 'Maintenance'}
                     </button>
                     {st.isSuspended ? (
                       <button

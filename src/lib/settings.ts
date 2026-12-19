@@ -60,8 +60,19 @@ export interface PricingConfig {
   };
 }
 
+export interface TeamManager {
+  id: string;
+  name: string;
+  role: string;
+  phone: string;
+}
+
 export interface AppSettings {
   storeName: string;
+  heroTitle?: string;
+  heroSubtitle?: string;
+  customDomain?: string;
+  teamManagers?: TeamManager[];
   phone: string;
   whatsappNumber: string;
   whatsappGroupLink?: string;

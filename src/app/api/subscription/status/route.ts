@@ -10,6 +10,8 @@ export async function GET() {
 
     if (tenant && tenant.id !== DEFAULT_TENANT_ID) {
       const st = computeTenantStatus(tenant);
+      const tier = tenant.planTier === 'agence' ? 'agence' : 'pro';
+      const defaultTierFee = tier === 'agence' ? 15000 : (globalStatus.monthlyFeeCFA || 5000);
       return NextResponse.json({
         success: true,
         status: {
@@ -17,9 +19,11 @@ export async function GET() {
           isExpired: st.isExpired,
           isSuspended: st.isSuspended,
           plan: st.effectiveStatus,
+          planTier: tier,
+          maintenanceMode: Boolean(tenant.maintenanceMode),
           expiresAt: tenant.subscriptionExpiresAt,
           daysRemaining: st.daysRemaining,
-          monthlyFeeCFA: tenant.monthlyFeeCFA || globalStatus.monthlyFeeCFA,
+          monthlyFeeCFA: tenant.monthlyFeeCFA || defaultTierFee,
           subscriptionDurationDays: tenant.subscriptionDurationDays || globalStatus.subscriptionDurationDays,
           tenantSlug: tenant.slug,
           tenantName: tenant.name
@@ -31,8 +35,10 @@ export async function GET() {
       success: true,
       status: {
         ...globalStatus,
+        planTier: tenant?.planTier || 'pro',
+        maintenanceMode: Boolean(tenant?.maintenanceMode),
         tenantSlug: tenant?.slug || DEFAULT_TENANT_ID,
-        tenantName: tenant?.name || 'Christaline Shop'
+        tenantName: tenant?.name || 'KargoSpace'
       }
     });
   } catch (error) {

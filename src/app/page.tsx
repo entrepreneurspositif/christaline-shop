@@ -479,13 +479,20 @@ export default function Home() {
                 </div>
 
                 <h1 className="text-3xl sm:text-5xl font-black text-[#1C1716] font-serif tracking-tight leading-[1.12]">
-                  Commandez depuis la <span className="text-[#9F1239]">Chine</span>, la{' '}
-                  <span className="text-[#B47B1D]">France</span> &amp; la{' '}
-                  <span className="text-[#9F1239]">Turquie</span>
+                  {settings?.heroTitle ? (
+                    settings.heroTitle
+                  ) : (
+                    <>
+                      Commandez depuis la <span className="text-[#9F1239]">Chine</span>, la{' '}
+                      <span className="text-[#B47B1D]">France</span> &amp; la{' '}
+                      <span className="text-[#9F1239]">Turquie</span>
+                    </>
+                  )}
                 </h1>
 
                 <p className="text-sm sm:text-lg text-stone-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                  Envoyez les liens de vos articles (1688, Shein, Temu, Zara, Amazon, Trendyol...), recevez votre devis en FCFA et suivez votre colis en temps réel.
+                  {settings?.heroSubtitle ||
+                    'Envoyez les liens de vos articles (1688, Shein, Temu, Zara, Amazon, Trendyol...), recevez votre devis en FCFA et suivez votre colis en temps réel.'}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-3">

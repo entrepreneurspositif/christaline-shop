@@ -68,7 +68,11 @@ function normalizeSettings(parsed: any): AppSettings {
         ...DEFAULT_PRICING_CONFIG.exchangeRates,
         ...(parsed.pricingConfig?.exchangeRates || {})
       }
-    }
+    },
+    heroTitle: parsed.heroTitle ?? '',
+    heroSubtitle: parsed.heroSubtitle ?? '',
+    customDomain: parsed.customDomain ?? '',
+    teamManagers: Array.isArray(parsed.teamManagers) ? parsed.teamManagers : []
   };
 }
 
