@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -42,6 +42,14 @@ export default function CreerBoutiquePage() {
   const [ownerPhone, setOwnerPhone] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [planTier, setPlanTier] = useState<'pro' | 'agence'>('pro');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search).get('plan');
+      if (p === 'agence') setPlanTier('agence');
+    }
+  }, []);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +86,8 @@ export default function CreerBoutiquePage() {
           ownerName: ownerName.trim(),
           ownerPhone: ownerPhone.trim(),
           ownerEmail: ownerEmail.trim(),
-          adminPassword: adminPassword.trim() || undefined
+          adminPassword: adminPassword.trim() || undefined,
+          planTier
         })
       });
 
@@ -223,6 +232,45 @@ export default function CreerBoutiquePage() {
               )}
 
               <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">
+                    Formule choisie (7 jours gratuits puis) <span className="text-[#9F1239]">*</span>
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setPlanTier('pro')}
+                      className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                        planTier === 'pro'
+                          ? 'border-[#9F1239] bg-rose-50/60 shadow-xs'
+                          : 'border-[#EAE1DA] bg-[#FAF7F5] hover:border-stone-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-[#1C1716] uppercase">Abonnement Pro</span>
+                        <span className="text-xs font-black font-mono text-[#9F1239]">5 000 F/mois</span>
+                      </div>
+                      <p className="text-[11px] text-stone-500 mt-1">Espace isolé, tarifs libres, devis &amp; suivi colis.</p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPlanTier('agence')}
+                      className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                        planTier === 'agence'
+                          ? 'border-[#D49A35] bg-amber-50/70 shadow-xs'
+                          : 'border-[#EAE1DA] bg-[#FAF7F5] hover:border-stone-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-[#1C1716] uppercase">Agence / Transitaire</span>
+                        <span className="text-xs font-black font-mono text-[#B47B1D]">15 000 F/mois</span>
+                      </div>
+                      <p className="text-[11px] text-stone-500 mt-1">Domaine perso, multi-hubs &amp; multi-gestionnaires.</p>
+                    </button>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
                     Nom de votre boutique <span className="text-[#9F1239]">*</span>

@@ -5,6 +5,7 @@ import { SubscriptionPaymentRecord } from './subscription';
 import { readSubscriptionDataAsync } from './subscriptionServer';
 
 export type TenantPlanStatus = 'trial' | 'active' | 'expired' | 'suspended';
+export type TenantPlanTier = 'pro' | 'agence';
 
 export interface TenantRecord {
   id: string;
@@ -15,6 +16,7 @@ export interface TenantRecord {
   ownerPhone: string;
   adminPassword: string;
   plan: TenantPlanStatus;
+  planTier?: TenantPlanTier;
   trialEndsAt: string;
   subscriptionExpiresAt: string;
   monthlyFeeCFA: number;
@@ -114,6 +116,7 @@ async function ensureDefaultTenant(tenants: TenantRecord[]): Promise<TenantRecor
     ownerPhone: '0154072488',
     adminPassword: sub.activeAdminPassword,
     plan: isExpired ? 'expired' : 'active',
+    planTier: 'pro',
     trialEndsAt: sub.passwordExpiresAt,
     subscriptionExpiresAt: sub.passwordExpiresAt,
     monthlyFeeCFA: sub.monthlyFeeCFA || 5000,

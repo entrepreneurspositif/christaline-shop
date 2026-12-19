@@ -2692,6 +2692,62 @@
       "sessionId": "sess_yzpf1g9_mxtmf8kr",
       "id": "ev_1797640866242_dx6dz",
       "timestamp": "2026-12-19T00:41:06.242Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/",
+      "referrer": "http://localhost:3002/",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_yzpf1g9_mxtmf8kr",
+      "id": "ev_1797641032254_gr3e3",
+      "timestamp": "2026-12-19T00:43:52.254Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/",
+      "referrer": "http://localhost:3002/",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_yzpf1g9_mxtmf8kr",
+      "id": "ev_1797641032749_sa0yd",
+      "timestamp": "2026-12-19T00:43:52.749Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/",
+      "referrer": "http://localhost:3002/",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_yzpf1g9_mxtmf8kr",
+      "id": "ev_1797641045544_wv7yn",
+      "timestamp": "2026-12-19T00:44:05.544Z"
+    },
+    {
+      "type": "page_view",
+      "path": "/",
+      "referrer": "http://localhost:3002/",
+      "utmSource": "referral",
+      "utmMedium": "",
+      "utmCampaign": "",
+      "utmContent": "",
+      "utmTerm": "",
+      "deviceType": "desktop",
+      "sessionId": "sess_yzpf1g9_mxtmf8kr",
+      "id": "ev_1797641058511_tvmgf",
+      "timestamp": "2026-12-19T00:44:18.511Z"
     }
   ]
 }

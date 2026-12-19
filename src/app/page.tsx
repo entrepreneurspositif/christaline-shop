@@ -313,47 +313,99 @@ export default function Home() {
             </div>
           </section>
 
-          {/* SECTION TARIFS SAAS */}
-          <section id="tarifs" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-[#1C1716] text-white rounded-[2.5rem] p-8 sm:p-12 shadow-2xl border border-[#D49A35]/40 text-center space-y-6">
-              <div className="inline-flex items-center gap-2 bg-[#D49A35]/15 border border-[#D49A35]/40 text-[#E5B85C] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-                <Zap className="w-4 h-4" />
-                <span>Tarif Unique • Offre Fondateur Tout Inclus</span>
+          {/* SECTION TARIFS SAAS (2 OFFRES : PRO & AGENCE / TRANSITAIRE) */}
+          <section id="tarifs" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="text-center space-y-3">
+              <div className="inline-flex items-center gap-2 bg-white border border-[#EAE1DA] text-[#9F1239] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-2xs">
+                <Zap className="w-4 h-4 text-[#B47B1D]" />
+                <span>2 Offres Simples • 7 Jours d&apos;Essai Gratuit</span>
               </div>
-
-              <h2 className="text-3xl sm:text-4xl font-black font-serif">
-                Démarrez gratuitement pendant 7 jours
+              <h2 className="text-3xl sm:text-4xl font-black text-[#1C1716] font-serif">
+                Choisissez la formule adaptée à votre activité
               </h2>
-
-              <div className="inline-flex flex-col sm:flex-row items-baseline justify-center gap-2 bg-white/5 border border-white/10 px-8 py-5 rounded-3xl">
-                <span className="text-4xl sm:text-5xl font-black text-[#E5B85C] font-mono">
-                  5 000 FCFA
-                </span>
-                <span className="text-sm font-semibold text-stone-300">
-                  / mois après votre essai gratuit
-                </span>
-              </div>
-
-              <p className="text-stone-300 text-sm max-w-xl mx-auto leading-relaxed">
-                Un seul tarif transparent avec <strong>100% des fonctionnalités débloquées</strong> : créez votre espace, fixez vos tarifs d&apos;importation, gérez vos ventes groupées et suivez vos colis. Renouvellement simple par Mobile Money (MTN, Moov, Celtiis).
+              <p className="text-stone-600 text-sm max-w-2xl mx-auto">
+                Démarrez gratuitement pendant 7 jours sans carte bancaire, puis prolongez par Mobile Money (MTN, Moov, Celtiis). 0% de commission sur vos commandes.
               </p>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto text-left text-xs font-semibold text-stone-200 pt-2">
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Espace 100% isolé à votre nom</span>
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Grille tarifaire &amp; taux de change libres</span>
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Ventes groupées &amp; tickets illimités</span>
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Suivi colis &amp; alertes Telegram / WhatsApp</span>
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> 0% de commission sur vos commandes</span>
-                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Chine, France, Turquie, USA, Dubaï</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+              {/* OFFRE 1 : ABONNEMENT PRO */}
+              <div className="bg-white rounded-[2rem] p-8 border-2 border-[#EAE1DA] shadow-lg flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-black uppercase tracking-widest text-[#9F1239] bg-[#9F1239]/10 px-3 py-1 rounded-full">
+                      Abonnement Pro
+                    </span>
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      7j Gratuits
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-4xl font-black text-[#1C1716] font-mono">5 000 FCFA</span>
+                      <span className="text-xs font-semibold text-stone-500">/ mois</span>
+                    </div>
+                    <p className="text-xs text-stone-500 mt-1.5">
+                      Idéal pour personal shoppers, vendeurs Shein/Temu/1688 et importateurs indépendants.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5 pt-4 border-t border-[#EAE1DA] text-xs font-semibold text-stone-700">
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Espace client isolé à votre marque</div>
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Grille tarifaire (kg, CBM) &amp; taux de change libres</div>
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Tickets, devis FCFA &amp; suivi colis en direct</div>
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Ventes groupées &amp; preuves de livraison</div>
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Alertes Telegram &amp; lien communauté WhatsApp</div>
+                  </div>
+                </div>
+
+                <Link
+                  href="/creer-boutique?plan=pro"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#1C1716] hover:bg-stone-800 text-white font-bold px-6 py-4 rounded-full text-sm transition-all shadow-md"
+                >
+                  <span>Choisir l&apos;Abonnement Pro</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
 
-              <div className="pt-4">
+              {/* OFFRE 2 : ABONNEMENT AGENCE / TRANSITAIRE */}
+              <div className="bg-[#1C1716] text-white rounded-[2rem] p-8 border-2 border-[#D49A35]/60 shadow-2xl flex flex-col justify-between space-y-6 relative overflow-hidden">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-black uppercase tracking-widest text-[#161211] bg-[#E5B85C] px-3 py-1 rounded-full">
+                      Agence / Transitaire
+                    </span>
+                    <span className="text-[11px] font-bold text-[#E5B85C] bg-[#D49A35]/15 border border-[#D49A35]/40 px-2.5 py-0.5 rounded-full">
+                      Multi-Hubs &amp; Pro+
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-4xl font-black text-[#E5B85C] font-mono">15 000 FCFA</span>
+                      <span className="text-xs font-semibold text-stone-400">/ mois</span>
+                    </div>
+                    <p className="text-xs text-stone-300 mt-1.5">
+                      Conçu pour les transitaires, sociétés de fret et agences d&apos;importation multi-pays.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5 pt-4 border-t border-white/10 text-xs font-semibold text-stone-200">
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#E5B85C] shrink-0" /> Tout l&apos;Abonnement Pro inclus</div>
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#E5B85C] shrink-0" /> Nom de domaine personnalisé (ex: monagence.com)</div>
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#E5B85C] shrink-0" /> Gestion multi-hubs (Chine, France, Turquie, USA, Dubaï)</div>
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#E5B85C] shrink-0" /> Accès multi-gestionnaires &amp; suivi gros volumes</div>
+                    <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#E5B85C] shrink-0" /> Support technique &amp; configuration prioritaire</div>
+                  </div>
+                </div>
+
                 <Link
-                  href="/creer-boutique"
-                  className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#D49A35] to-[#B47B1D] hover:from-[#E5B85C] hover:to-[#C58A1E] text-[#161211] font-black px-8 py-4 rounded-full text-sm sm:text-base shadow-lg transition-all hover:scale-102"
+                  href="/creer-boutique?plan=agence"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#D49A35] to-[#B47B1D] hover:from-[#E5B85C] hover:to-[#C58A1E] text-[#161211] font-black px-6 py-4 rounded-full text-sm transition-all shadow-lg"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>Essayer 7 jours gratuitement</span>
+                  <span>Choisir Agence / Transitaire</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

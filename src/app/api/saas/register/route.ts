@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     const ownerPhone = sanitizeString(body?.ownerPhone, 30);
     const ownerEmail = sanitizeString(body?.ownerEmail, 120);
     const requestedPassword = sanitizeString(body?.adminPassword, 60);
+    const planTier = body?.planTier === 'agence' ? 'agence' : 'pro';
 
     if (!storeName || !ownerName || !ownerPhone) {
       return NextResponse.json(
@@ -96,9 +97,10 @@ export async function POST(request: Request) {
       ownerPhone,
       adminPassword,
       plan: 'trial',
+      planTier,
       trialEndsAt,
       subscriptionExpiresAt: trialEndsAt,
-      monthlyFeeCFA: globalSub.monthlyFeeCFA || 5000,
+      monthlyFeeCFA: planTier === 'agence' ? 15000 : (globalSub.monthlyFeeCFA || 5000),
       subscriptionDurationDays: globalSub.subscriptionDurationDays || 30,
       createdAt: new Date(now).toISOString(),
       paymentHistory: []
