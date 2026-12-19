@@ -92,6 +92,122 @@ export const SITE_TEMPLATES: Array<{
   }
 ];
 
+export interface SiteHighlight {
+  title: string;
+  desc: string;
+}
+
+export interface SiteFaqItem {
+  q: string;
+  a: string;
+}
+
+export const SITE_TEMPLATE_PRESETS: Record<
+  SiteTemplateId,
+  {
+    heroBadge: string;
+    heroTitle: string;
+    heroSubtitle: string;
+    heroCtaText: string;
+    highlights: SiteHighlight[];
+    clientFaqs: SiteFaqItem[];
+  }
+> = {
+  luxe_atelier: {
+    heroBadge: 'Personal Shopper & Achats Sur-Mesure',
+    heroTitle: 'Vos marques préférées d’Europe, de Chine & de Turquie livrées chez vous',
+    heroSubtitle:
+      'Zara, Sephora, Shein, Amazon ou boutiques privées : envoyez vos liens, recevez un devis clair en FCFA et suivez votre colis jusqu’à la livraison.',
+    heroCtaText: 'Demander mon devis personnalisé',
+    highlights: [
+      {
+        title: 'Contrôle qualité avant expédition',
+        desc: 'Vérification des tailles, coloris et authenticité avant le départ vers votre ville.'
+      },
+      {
+        title: 'Tarifs transparents en FCFA',
+        desc: 'Aucun frais caché : prix article, commission et fret annoncés dès le devis.'
+      },
+      {
+        title: 'Paiement Mobile Money sécurisé',
+        desc: 'Validez votre commande par acompte MTN, Moov ou Celtiis avec reçu officiel.'
+      }
+    ],
+    clientFaqs: [
+      {
+        q: 'Comment commander un article depuis un site étranger ?',
+        a: 'Copiez le lien de votre article dans le formulaire ci-dessous, indiquez la taille/couleur et recevez votre ticket avec devis en FCFA.'
+      },
+      {
+        q: 'Quel est le délai de livraison moyen ?',
+        a: 'Comptez environ 10 à 21 jours par voie aérienne, et 6 à 10 semaines par voie maritime.'
+      }
+    ]
+  },
+  cargo_pro: {
+    heroBadge: 'Fret Aérien & Maritime • Transit International',
+    heroTitle: 'Expédiez vos marchandises de Chine, Turquie & Dubaï en toute sécurité',
+    heroSubtitle:
+      'Importation pour commerçants et particuliers : fret au kilo ou au CBM, groupage conteneur, dédouanement inclus et suivi en temps réel.',
+    heroCtaText: 'Soumettre une expédition / devis',
+    highlights: [
+      {
+        title: 'Départs hebdomadaires garantis',
+        desc: 'Groupage aérien express chaque semaine et conteneurs maritimes réguliers.'
+      },
+      {
+        title: 'Fret au kilo & au CBM compétitif',
+        desc: 'Estimez instantanément vos coûts de transport selon le poids ou le volume.'
+      },
+      {
+        title: 'Traçabilité complète du colis',
+        desc: 'Suivez chaque étape : réception entrepôt, embarquement, douane et retrait.'
+      }
+    ],
+    clientFaqs: [
+      {
+        q: 'Quelle est la différence entre voie aérienne et maritime ?',
+        a: 'La voie aérienne est facturée au kilo (livraison rapide), tandis que la voie maritime est facturée au CBM pour les gros volumes.'
+      },
+      {
+        q: 'Le dédouanement est-il inclus ?',
+        a: 'Oui, nos devis en FCFA incluent l’acheminement et les formalités jusqu’au point de retrait.'
+      }
+    ]
+  },
+  tropical_market: {
+    heroBadge: 'Commandes Rapides & Ventes Groupées',
+    heroTitle: 'Shoppez Shein, Temu, 1688 & AliExpress aux meilleurs prix en FCFA',
+    heroSubtitle:
+      'Participez à nos ventes groupées à prix cassés ou envoyez votre panier individuel : zéro carte bancaire requise, payez simplement par Mobile Money.',
+    heroCtaText: 'Commander mes articles maintenant',
+    highlights: [
+      {
+        title: 'Ventes groupées chaque semaine',
+        desc: 'Profitez de tarifs gros en partageant les frais d’expédition avec d’autres acheteurs.'
+      },
+      {
+        title: 'Zéro carte Visa nécessaire',
+        desc: 'Nous réglons vos paniers en devises et vous payez simplement en FCFA par Mobile Money.'
+      },
+      {
+        title: 'Notifications WhatsApp en direct',
+        desc: 'Recevez votre ticket de suivi et soyez alerté dès que votre colis arrive.'
+      }
+    ],
+    clientFaqs: [
+      {
+        q: 'Comment rejoindre une vente groupée ?',
+        a: 'Rendez-vous sur l’onglet Ventes Groupées, choisissez votre produit et réservez votre quantité en 1 clic.'
+      },
+      {
+        q: 'Puis-je commander un seul article sur Shein ou Temu ?',
+        a: 'Oui ! Remplissez simplement le formulaire de commande ci-dessous avec le lien de votre article.'
+      }
+    ]
+  }
+};
+
 export interface TeamManager {
   id: string;
   name: string;
@@ -102,8 +218,12 @@ export interface TeamManager {
 export interface AppSettings {
   storeName: string;
   siteTemplate?: SiteTemplateId;
+  heroBadge?: string;
   heroTitle?: string;
   heroSubtitle?: string;
+  heroCtaText?: string;
+  highlights?: SiteHighlight[];
+  clientFaqs?: SiteFaqItem[];
   customDomain?: string;
   teamManagers?: TeamManager[];
   phone: string;

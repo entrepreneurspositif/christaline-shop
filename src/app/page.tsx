@@ -31,7 +31,7 @@ import {
   Wrench
 } from 'lucide-react';
 import { useSettings } from '@/context/SettingsContext';
-import { formatPhoneNumber, getWhatsAppDirectUrl } from '@/lib/settings';
+import { formatPhoneNumber, getWhatsAppDirectUrl, SITE_TEMPLATE_PRESETS } from '@/lib/settings';
 
 export default function Home() {
   const [quickTicketId, setQuickTicketId] = useState('');
@@ -551,6 +551,16 @@ export default function Home() {
   ];
 
   const activeTemplate = settings?.siteTemplate || 'luxe_atelier';
+  const preset = SITE_TEMPLATE_PRESETS[activeTemplate];
+  const displayBadge = settings?.heroBadge || `${settings?.storeName || 'Espace Import'} • ${preset.heroBadge}`;
+  const displayTitle = settings?.heroTitle || preset.heroTitle;
+  const displaySubtitle = settings?.heroSubtitle || preset.heroSubtitle;
+  const displayCta = settings?.heroCtaText || preset.heroCtaText;
+  const displayHighlights =
+    settings?.highlights && settings.highlights.length > 0 ? settings.highlights : preset.highlights;
+  const displayFaqs =
+    settings?.clientFaqs && settings.clientFaqs.length > 0 ? settings.clientFaqs : preset.clientFaqs;
+
   const tplTheme =
     activeTemplate === 'cargo_pro'
       ? {
@@ -596,22 +606,15 @@ export default function Home() {
               <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
                 <div className={`inline-flex items-center gap-2 border shadow-2xs px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.12em] uppercase ${tplTheme.badge}`}>
                   <Globe className="w-3.5 h-3.5" />
-                  <span>{settings?.storeName || 'Espace Import'} • {settings?.defaultCity || 'Cotonou'}</span>
+                  <span>{displayBadge}</span>
                 </div>
 
                 <h1 className={`text-3xl sm:text-5xl font-black font-serif tracking-tight leading-[1.12] ${tplTheme.titleText}`}>
-                  {settings?.heroTitle ? (
-                    settings.heroTitle
-                  ) : (
-                    <>
-                      Commandez depuis la Chine, la France &amp; la Turquie avec {settings?.storeName || 'votre agence'}
-                    </>
-                  )}
+                  {displayTitle}
                 </h1>
 
                 <p className={`text-sm sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed ${tplTheme.subtitleText}`}>
-                  {settings?.heroSubtitle ||
-                    'Envoyez les liens de vos articles (1688, Shein, Temu, Zara, Amazon, Trendyol...), recevez votre devis en FCFA et suivez votre colis en temps réel.'}
+                  {displaySubtitle}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-3">
@@ -620,7 +623,7 @@ export default function Home() {
                     className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 font-bold px-7 py-4 rounded-full text-sm shadow-lg transition-all ${tplTheme.ctaPrimary}`}
                   >
                     <Sparkles className="w-4 h-4" />
-                    <span>Passer une commande</span>
+                    <span>{displayCta}</span>
                   </a>
                   <Link
                     href={`${prefix}/suivi`}
@@ -703,6 +706,20 @@ export default function Home() {
           ))}
         </section>
 
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {displayHighlights.map((hl, idx) => (
+              <div key={idx} className="bg-white p-6 rounded-3xl border border-[#EAE1DA] shadow-2xs space-y-2">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-[#1C1716] text-base">{hl.title}</h3>
+                <p className="text-xs text-stone-600 leading-relaxed">{hl.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <QuoteEstimator pricingConfig={settings?.pricingConfig} storeName={settings?.storeName} />
         </section>
@@ -710,6 +727,25 @@ export default function Home() {
         <section id="commander" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <OrderForm />
         </section>
+
+        {displayFaqs.length > 0 && (
+          <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+            <h3 className="text-2xl font-black text-[#1C1716] font-serif text-center">
+              Questions Fréquentes — {settings?.storeName}
+            </h3>
+            <div className="space-y-3">
+              {displayFaqs.map((faq, idx) => (
+                <div key={idx} className="bg-white rounded-2xl p-5 border border-[#EAE1DA] shadow-2xs space-y-1.5">
+                  <div className="font-bold text-sm text-[#1C1716] flex items-center gap-2">
+                    <HelpCircle className="w-4 h-4 text-[#9F1239] shrink-0" />
+                    <span>{faq.q}</span>
+                  </div>
+                  <p className="text-xs text-stone-600 leading-relaxed pl-6">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-[2rem] p-7 border border-[#EAE1DA] shadow-md text-center space-y-4">

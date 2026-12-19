@@ -15,7 +15,7 @@ import {
   GroupBuyParticipant,
   GroupBuyStatus
 } from '@/lib/types';
-import { AppSettings, PaymentAccount, StorePlatform, DEFAULT_PRICING_CONFIG, SITE_TEMPLATES } from '@/lib/settings';
+import { AppSettings, PaymentAccount, StorePlatform, DEFAULT_PRICING_CONFIG, SITE_TEMPLATES, SITE_TEMPLATE_PRESETS } from '@/lib/settings';
 import { 
   ShieldCheck, 
   Lock, 
@@ -2670,10 +2670,31 @@ export default function AdminPage() {
                   </div>
 
                   {/* Choix du Template du Site Client */}
-                  <div className="space-y-2 pt-2 border-t border-amber-100">
-                    <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
-                      Template de présentation de votre site client
-                    </label>
+                  <div className="space-y-3 pt-2 border-t border-amber-100">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider">
+                        Modèle pré-fait &amp; Contenus de votre site client
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const activeTpl = settings.siteTemplate || 'luxe_atelier';
+                          const preset = SITE_TEMPLATE_PRESETS[activeTpl];
+                          setSettings({
+                            ...settings,
+                            heroBadge: preset.heroBadge,
+                            heroTitle: preset.heroTitle,
+                            heroSubtitle: preset.heroSubtitle,
+                            heroCtaText: preset.heroCtaText,
+                            highlights: preset.highlights,
+                            clientFaqs: preset.clientFaqs
+                          });
+                        }}
+                        className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 cursor-pointer self-start sm:self-auto"
+                      >
+                        Charger les textes du modèle sélectionné
+                      </button>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       {SITE_TEMPLATES.map((tpl) => {
                         const isSelected = (settings.siteTemplate || 'luxe_atelier') === tpl.id;
@@ -2710,6 +2731,137 @@ export default function AdminPage() {
                         );
                       })}
                     </div>
+
+                    {/* Éditeur Badge, CTA, Points Forts & FAQ Client */}
+                    {(() => {
+                      const activeTpl = settings.siteTemplate || 'luxe_atelier';
+                      const fallbackPreset = SITE_TEMPLATE_PRESETS[activeTpl];
+                      const currentHighlights = settings.highlights && settings.highlights.length > 0
+                        ? settings.highlights
+                        : fallbackPreset.highlights;
+                      const currentFaqs = settings.clientFaqs && settings.clientFaqs.length > 0
+                        ? settings.clientFaqs
+                        : fallbackPreset.clientFaqs;
+
+                      return (
+                        <div className="space-y-4 pt-3 border-t border-amber-100">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-1.5">
+                              <label className="block text-[11px] font-bold text-stone-700 uppercase">Badge au-dessus du titre</label>
+                              <input
+                                type="text"
+                                value={settings.heroBadge ?? fallbackPreset.heroBadge}
+                                onChange={(e) => setSettings({ ...settings, heroBadge: e.target.value })}
+                                className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-900"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-[11px] font-bold text-stone-700 uppercase">Texte du bouton principal (CTA)</label>
+                              <input
+                                type="text"
+                                value={settings.heroCtaText ?? fallbackPreset.heroCtaText}
+                                onChange={(e) => setSettings({ ...settings, heroCtaText: e.target.value })}
+                                className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-900"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <label className="block text-[11px] font-bold text-stone-700 uppercase">
+                              3 Arguments Clés (« Pourquoi commander chez nous »)
+                            </label>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                              {currentHighlights.map((hl, idx) => (
+                                <div key={idx} className="bg-white p-3 rounded-2xl border border-stone-200 space-y-2">
+                                  <input
+                                    type="text"
+                                    value={hl.title}
+                                    onChange={(e) => {
+                                      const next = [...currentHighlights];
+                                      next[idx] = { ...hl, title: e.target.value };
+                                      setSettings({ ...settings, highlights: next });
+                                    }}
+                                    placeholder={`Titre point ${idx + 1}`}
+                                    className="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-bold text-stone-900"
+                                  />
+                                  <textarea
+                                    rows={2}
+                                    value={hl.desc}
+                                    onChange={(e) => {
+                                      const next = [...currentHighlights];
+                                      next[idx] = { ...hl, desc: e.target.value };
+                                      setSettings({ ...settings, highlights: next });
+                                    }}
+                                    placeholder="Description..."
+                                    className="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 text-[11px] text-stone-600"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <label className="block text-[11px] font-bold text-stone-700 uppercase">
+                                FAQ de votre site client ({currentFaqs.length})
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSettings({
+                                    ...settings,
+                                    clientFaqs: [...currentFaqs, { q: 'Nouvelle question ?', a: 'Votre réponse ici.' }]
+                                  })
+                                }
+                                className="text-xs font-bold text-amber-800 hover:underline flex items-center gap-1 cursor-pointer"
+                              >
+                                <Plus className="w-3.5 h-3.5" /> Ajouter une question
+                              </button>
+                            </div>
+                            <div className="space-y-2">
+                              {currentFaqs.map((faq, idx) => (
+                                <div key={idx} className="bg-white p-3 rounded-2xl border border-stone-200 space-y-2">
+                                  <div className="flex items-center gap-2">
+                                    <input
+                                      type="text"
+                                      value={faq.q}
+                                      onChange={(e) => {
+                                        const next = [...currentFaqs];
+                                        next[idx] = { ...faq, q: e.target.value };
+                                        setSettings({ ...settings, clientFaqs: next });
+                                      }}
+                                      className="flex-1 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-bold text-stone-900"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setSettings({
+                                          ...settings,
+                                          clientFaqs: currentFaqs.filter((_, i) => i !== idx)
+                                        })
+                                      }
+                                      className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                  <textarea
+                                    rows={2}
+                                    value={faq.a}
+                                    onChange={(e) => {
+                                      const next = [...currentFaqs];
+                                      next[idx] = { ...faq, a: e.target.value };
+                                      setSettings({ ...settings, clientFaqs: next });
+                                    }}
+                                    className="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 text-[11px] text-stone-600"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Tarifs de Fret & Commissions */}

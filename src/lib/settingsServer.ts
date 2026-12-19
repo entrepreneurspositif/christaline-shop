@@ -69,8 +69,12 @@ function normalizeSettings(parsed: any): AppSettings {
         ...(parsed.pricingConfig?.exchangeRates || {})
       }
     },
+    heroBadge: parsed.heroBadge ?? '',
     heroTitle: parsed.heroTitle ?? '',
     heroSubtitle: parsed.heroSubtitle ?? '',
+    heroCtaText: parsed.heroCtaText ?? '',
+    highlights: Array.isArray(parsed.highlights) ? parsed.highlights : undefined,
+    clientFaqs: Array.isArray(parsed.clientFaqs) ? parsed.clientFaqs : undefined,
     siteTemplate: (parsed.siteTemplate === 'cargo_pro' || parsed.siteTemplate === 'tropical_market' || parsed.siteTemplate === 'luxe_atelier')
       ? parsed.siteTemplate
       : 'luxe_atelier',

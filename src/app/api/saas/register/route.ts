@@ -14,7 +14,7 @@ import {
   TenantRecord
 } from '@/lib/tenantsServer';
 import { readSubscriptionDataAsync } from '@/lib/subscriptionServer';
-import { DEFAULT_SETTINGS } from '@/lib/settings';
+import { DEFAULT_SETTINGS, SITE_TEMPLATE_PRESETS, SiteTemplateId } from '@/lib/settings';
 import { saveSettingsAsync } from '@/lib/settingsServer';
 import { TENANT_COOKIE } from '@/lib/tenantContext';
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     const ownerEmail = sanitizeString(body?.ownerEmail, 120);
     const requestedPassword = sanitizeString(body?.adminPassword, 60);
     const planTier = body?.planTier === 'agence' ? 'agence' : 'pro';
-    const siteTemplate =
+    const siteTemplate: SiteTemplateId =
       body?.siteTemplate === 'cargo_pro' || body?.siteTemplate === 'tropical_market'
         ? body.siteTemplate
         : 'luxe_atelier';
@@ -112,12 +112,20 @@ export async function POST(request: Request) {
 
     await saveTenantAsync(tenant);
 
-    // Initialiser les paramètres isolés de la nouvelle boutique
+    const preset = SITE_TEMPLATE_PRESETS[siteTemplate];
+
+    // Initialiser les paramètres isolés de la nouvelle boutique avec les contenus pré-faits du modèle choisi
     await saveSettingsAsync(
       {
         ...DEFAULT_SETTINGS,
         storeName,
         siteTemplate,
+        heroBadge: preset.heroBadge,
+        heroTitle: preset.heroTitle,
+        heroSubtitle: preset.heroSubtitle,
+        heroCtaText: preset.heroCtaText,
+        highlights: preset.highlights,
+        clientFaqs: preset.clientFaqs,
         phone: ownerPhone,
         whatsappNumber: ownerPhone,
         paymentInstructions: {
