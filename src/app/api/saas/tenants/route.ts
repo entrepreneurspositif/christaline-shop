@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readSubscriptionDataAsync } from '@/lib/subscriptionServer';
+import { readSubscriptionDataAsync, writeSubscriptionDataAsync } from '@/lib/subscriptionServer';
 import { getVerifiedSession, safeCompare } from '@/lib/security';
 import {
   computeTenantStatus,
@@ -40,6 +40,13 @@ export async function POST(request: Request) {
         plan: 'active',
         subscriptionExpiresAt: nextExp
       });
+
+      if (tenant.id === DEFAULT_TENANT_ID) {
+        await writeSubscriptionDataAsync({
+          ...globalSub,
+          passwordExpiresAt: nextExp
+        });
+      }
 
       return NextResponse.json({
         success: true,
@@ -121,6 +128,12 @@ export async function POST(request: Request) {
         ...tenant,
         adminPassword: newPassword
       });
+      if (tenant.id === DEFAULT_TENANT_ID) {
+        await writeSubscriptionDataAsync({
+          ...globalSub,
+          activeAdminPassword: newPassword
+        });
+      }
       return NextResponse.json({
         success: true,
         newPassword,

@@ -92,6 +92,8 @@ function readLocalTenants(): TenantRecord[] {
 function writeLocalTenants(tenants: TenantRecord[]): void {
   globalThis.__cs_tenants_cache = tenants;
   try {
+    const tmpDir = path.dirname(TMP_TENANTS_FILE);
+    if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
     fs.writeFileSync(TMP_TENANTS_FILE, JSON.stringify(tenants, null, 2), 'utf-8');
   } catch {}
   try {
@@ -155,11 +157,15 @@ export async function getAllTenantsAsync(): Promise<TenantRecord[]> {
     }
   } catch {}
 
+  const local = readLocalTenants();
+  if (local.length > 0) {
+    return await ensureDefaultTenant(local);
+  }
+
   if (globalThis.__cs_tenants_cache && globalThis.__cs_tenants_cache.length > 0) {
     return await ensureDefaultTenant(globalThis.__cs_tenants_cache);
   }
 
-  const local = readLocalTenants();
   return await ensureDefaultTenant(local);
 }
 

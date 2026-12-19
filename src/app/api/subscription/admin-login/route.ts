@@ -61,6 +61,27 @@ export async function POST(request: Request) {
       );
       if (matched) {
         tenant = matched;
+      } else {
+        const defaultTenant = allTenants.find((t) => t.id === DEFAULT_TENANT_ID);
+        if (defaultTenant && safeCompare(cleanPassword, defaultTenant.adminPassword)) {
+          const st = computeTenantStatus(defaultTenant);
+          if (!st.isExpired && !st.isSuspended) {
+            const response = NextResponse.json({
+              success: true,
+              expired: false,
+              expiresAt: defaultTenant.subscriptionExpiresAt,
+              daysRemaining: st.daysRemaining,
+              monthlyFeeCFA: defaultTenant.monthlyFeeCFA || globalSub.monthlyFeeCFA,
+              subscriptionDurationDays: defaultTenant.subscriptionDurationDays || globalSub.subscriptionDurationDays || 30,
+              planTier: defaultTenant.planTier || 'pro',
+              isSuperAdmin: false,
+              tenantSlug: defaultTenant.slug,
+              tenantName: defaultTenant.name
+            });
+            response.cookies.set(TENANT_COOKIE, defaultTenant.slug, { path: '/', sameSite: 'lax' });
+            return setSessionCookie(response, 'admin', cleanPassword, defaultTenant.id);
+          }
+        }
       }
     }
 
