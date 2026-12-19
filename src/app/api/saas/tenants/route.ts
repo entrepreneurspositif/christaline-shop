@@ -97,7 +97,9 @@ export async function POST(request: Request) {
       }
       const nextTier = body?.planTier === 'agence' ? 'agence' : 'pro';
       const customFee = Number(body?.monthlyFeeCFA);
-      const nextFee = customFee > 0 ? customFee : (nextTier === 'agence' ? 15000 : 5000);
+      const nextFee = customFee > 0
+        ? customFee
+        : (nextTier === 'agence' ? (globalSub.agencyMonthlyFeeCFA || 15000) : (globalSub.monthlyFeeCFA || 5000));
       await saveTenantAsync({
         ...tenant,
         planTier: nextTier,

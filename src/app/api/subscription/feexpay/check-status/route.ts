@@ -60,9 +60,9 @@ export async function POST(request: Request) {
       const tenant = await resolveCurrentTenant();
       const nextTier = targetPlanTier || tenant?.planTier || 'pro';
       const fee = targetPlanTier === 'agence'
-        ? 15000
+        ? (data.agencyMonthlyFeeCFA || 15000)
         : targetPlanTier === 'pro'
-          ? 5000
+          ? (data.monthlyFeeCFA || 5000)
           : (tenant?.monthlyFeeCFA || data.monthlyFeeCFA || 5000);
 
       if (tenant && tenant.id !== DEFAULT_TENANT_ID) {
@@ -82,7 +82,8 @@ export async function POST(request: Request) {
           phoneNumber: phoneNumber || 'Non spécifié',
           operator: operator || 'FeexPay Bénin',
           generatedPassword: newPassword,
-          validUntil: newExpiresAt
+          validUntil: newExpiresAt,
+          planTier: nextTier
         };
 
         await saveTenantAsync({

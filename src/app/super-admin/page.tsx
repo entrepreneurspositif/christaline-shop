@@ -47,6 +47,7 @@ export default function SuperAdminPage() {
 
   // Configuration plateforme & FeexPay
   const [feeInput, setFeeInput] = useState<number>(5000);
+  const [agencyFeeInput, setAgencyFeeInput] = useState<number>(15000);
   const [durationDaysInput, setDurationDaysInput] = useState<number>(30);
   const [shopIdInput, setShopIdInput] = useState('');
   const [apiTokenInput, setApiTokenInput] = useState('');
@@ -115,6 +116,7 @@ export default function SuperAdminPage() {
         setSubscription(data.subscription);
         const sub = data.subscription;
         setFeeInput(sub.monthlyFeeCFA || 5000);
+        setAgencyFeeInput(sub.agencyMonthlyFeeCFA || 15000);
         setDurationDaysInput(sub.subscriptionDurationDays || 30);
         setShopIdInput(sub.feexpayConfig?.shopId || '');
         setApiTokenInput(sub.feexpayConfig?.apiToken || '');
@@ -240,6 +242,7 @@ export default function SuperAdminPage() {
         body: JSON.stringify({
           masterPassword,
           monthlyFeeCFA: Number(feeInput),
+          agencyMonthlyFeeCFA: Number(agencyFeeInput),
           subscriptionDurationDays: Number(durationDaysInput),
           feexpayConfig: {
             enabled: true,
@@ -300,7 +303,12 @@ export default function SuperAdminPage() {
     const allPayments: Array<any> = [];
     for (const t of tenants) {
       for (const p of t.paymentHistory || []) {
-        allPayments.push({ ...p, tenantName: t.name, tenantSlug: t.slug });
+        allPayments.push({
+          ...p,
+          tenantName: t.name,
+          tenantSlug: t.slug,
+          planTier: p.planTier || t.planTier || 'pro'
+        });
       }
     }
     for (const p of subscription?.paymentHistory || []) {
@@ -837,17 +845,45 @@ export default function SuperAdminPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-stone-300 uppercase">Tarif Pro par défaut (FCFA)</label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-2xl bg-stone-950 border border-stone-800 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase text-emerald-400">Formule 1 • Abonnement Pro</span>
+                    <span className="text-[10px] text-stone-400">Personal Shoppers &amp; Importateurs</span>
+                  </div>
+                  <label className="text-[11px] font-bold text-stone-400 block">Tarif mensuel Pro (FCFA)</label>
                   <input
                     type="number"
                     min={100}
                     value={feeInput}
                     onChange={(e) => setFeeInput(Number(e.target.value) || 5000)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-sm font-mono font-bold text-white"
+                    className="w-full px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-700 text-sm font-mono font-bold text-white"
                   />
+                  <p className="text-[11px] text-stone-500">
+                    Espace isolé, grille tarifaire, devis FCFA, ventes groupées, suivi colis, Telegram/WhatsApp.
+                  </p>
                 </div>
+
+                <div className="p-4 rounded-2xl bg-stone-950 border border-amber-500/40 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black uppercase text-amber-400">Formule 2 • Agence / Transitaire</span>
+                    <span className="text-[10px] text-stone-400">Multi-Hubs &amp; Équipe</span>
+                  </div>
+                  <label className="text-[11px] font-bold text-stone-400 block">Tarif mensuel Agence / Transitaire (FCFA)</label>
+                  <input
+                    type="number"
+                    min={100}
+                    value={agencyFeeInput}
+                    onChange={(e) => setAgencyFeeInput(Number(e.target.value) || 15000)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-700 text-sm font-mono font-bold text-amber-300"
+                  />
+                  <p className="text-[11px] text-stone-500">
+                    Tout Pro + Domaine personnalisé, gestionnaires multiples, multi-hubs &amp; support prioritaire.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-stone-300 uppercase">Durée cycle (jours)</label>
                   <input
@@ -916,6 +952,7 @@ export default function SuperAdminPage() {
                       <tr className="border-b border-stone-800 text-stone-400 uppercase text-[10px]">
                         <th className="py-2 pr-4">Date</th>
                         <th className="py-2 pr-4">Espace</th>
+                        <th className="py-2 pr-4">Formule</th>
                         <th className="py-2 pr-4">Opérateur / Tél</th>
                         <th className="py-2 pr-4">Montant</th>
                         <th className="py-2">Statut</th>
@@ -926,6 +963,15 @@ export default function SuperAdminPage() {
                         <tr key={p.id || idx}>
                           <td className="py-2.5 pr-4 text-stone-300">{new Date(p.date).toLocaleDateString('fr-FR')}</td>
                           <td className="py-2.5 pr-4 font-bold text-white">{p.tenantName}</td>
+                          <td className="py-2.5 pr-4">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              p.planTier === 'agence'
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : 'bg-stone-800 text-stone-300'
+                            }`}>
+                              {p.planTier === 'agence' ? 'Agence / Transitaire' : 'Abonnement Pro'}
+                            </span>
+                          </td>
                           <td className="py-2.5 pr-4 text-stone-400">{p.operator} • {p.phoneNumber}</td>
                           <td className="py-2.5 pr-4 font-mono font-bold text-amber-400">
                             {(p.amountCFA || 0).toLocaleString('fr-FR')} F

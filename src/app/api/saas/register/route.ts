@@ -100,7 +100,7 @@ export async function POST(request: Request) {
       planTier,
       trialEndsAt,
       subscriptionExpiresAt: trialEndsAt,
-      monthlyFeeCFA: planTier === 'agence' ? 15000 : (globalSub.monthlyFeeCFA || 5000),
+      monthlyFeeCFA: planTier === 'agence' ? (globalSub.agencyMonthlyFeeCFA || 15000) : (globalSub.monthlyFeeCFA || 5000),
       subscriptionDurationDays: globalSub.subscriptionDurationDays || 30,
       createdAt: new Date(now).toISOString(),
       paymentHistory: []

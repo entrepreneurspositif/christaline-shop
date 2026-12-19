@@ -20,11 +20,13 @@ export interface SubscriptionPaymentRecord {
   operator?: string;
   generatedPassword?: string;
   validUntil?: string;
+  planTier?: 'pro' | 'agence';
 }
 
 export interface AdminSubscriptionData {
   superAdminPassword: string;
   monthlyFeeCFA: number;
+  agencyMonthlyFeeCFA?: number;
   subscriptionDurationDays?: number; // Durée configurable de l'abonnement en jours (ex: 30)
   activeAdminPassword: string;
   passwordExpiresAt: string; // ISO date
@@ -39,6 +41,7 @@ export interface PublicSubscriptionStatus {
   expiresAt: string;
   daysRemaining: number;
   monthlyFeeCFA: number;
+  agencyMonthlyFeeCFA?: number;
   subscriptionDurationDays?: number; // Durée d'un cycle en jours (ex: 30)
   feexpayConfigured: boolean;
   feexpayMode: FeexPayMode;

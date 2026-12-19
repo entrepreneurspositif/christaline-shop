@@ -5,7 +5,7 @@ import { safeCompare } from '@/lib/security';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { masterPassword, monthlyFeeCFA, subscriptionDurationDays, feexpayConfig, newMasterPassword } = body;
+    const { masterPassword, monthlyFeeCFA, agencyMonthlyFeeCFA, subscriptionDurationDays, feexpayConfig, newMasterPassword } = body;
 
     const data = await readSubscriptionDataAsync();
 
@@ -15,6 +15,10 @@ export async function POST(request: Request) {
 
     if (monthlyFeeCFA !== undefined && Number(monthlyFeeCFA) > 0) {
       data.monthlyFeeCFA = Number(monthlyFeeCFA);
+    }
+
+    if (agencyMonthlyFeeCFA !== undefined && Number(agencyMonthlyFeeCFA) > 0) {
+      data.agencyMonthlyFeeCFA = Number(agencyMonthlyFeeCFA);
     }
 
     if (subscriptionDurationDays !== undefined && Number(subscriptionDurationDays) > 0) {

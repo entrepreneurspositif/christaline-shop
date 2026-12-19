@@ -12,9 +12,9 @@ export async function POST(request: Request) {
     const tenant = await resolveCurrentTenant();
     const requestedTier = targetPlanTier === 'agence' ? 'agence' : targetPlanTier === 'pro' ? 'pro' : undefined;
     const amount = requestedTier === 'agence'
-      ? 15000
+      ? (data.agencyMonthlyFeeCFA || 15000)
       : requestedTier === 'pro'
-        ? 5000
+        ? (data.monthlyFeeCFA || 5000)
         : (tenant?.monthlyFeeCFA || data.monthlyFeeCFA || 5000);
     const reference = `FP_CS_${Date.now()}_${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
