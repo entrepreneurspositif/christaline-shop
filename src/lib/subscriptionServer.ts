@@ -25,7 +25,7 @@ const initialExpiration = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString
 
 const DEFAULT_SUBSCRIPTION: AdminSubscriptionData = {
   superAdminPassword: process.env.SUPER_ADMIN_PASSWORD?.trim() || 'superadmin2026',
-  monthlyFeeCFA: Number(process.env.FEEXPAY_MONTHLY_FEE) || 1500,
+  monthlyFeeCFA: Number(process.env.FEEXPAY_MONTHLY_FEE) || 5000,
   subscriptionDurationDays: Number(process.env.SUBSCRIPTION_DURATION_DAYS) || 30, // 30 jours par défaut
   activeAdminPassword: 'admin123',
   passwordExpiresAt: initialExpiration,

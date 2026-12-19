@@ -98,7 +98,7 @@ export async function POST(request: Request) {
       plan: 'trial',
       trialEndsAt,
       subscriptionExpiresAt: trialEndsAt,
-      monthlyFeeCFA: globalSub.monthlyFeeCFA || 1500,
+      monthlyFeeCFA: globalSub.monthlyFeeCFA || 5000,
       subscriptionDurationDays: globalSub.subscriptionDurationDays || 30,
       createdAt: new Date(now).toISOString(),
       paymentHistory: []

@@ -318,21 +318,33 @@ export default function Home() {
             <div className="bg-[#1C1716] text-white rounded-[2.5rem] p-8 sm:p-12 shadow-2xl border border-[#D49A35]/40 text-center space-y-6">
               <div className="inline-flex items-center gap-2 bg-[#D49A35]/15 border border-[#D49A35]/40 text-[#E5B85C] px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
                 <Zap className="w-4 h-4" />
-                <span>Tarification Simple &amp; Transparente</span>
+                <span>Tarif Unique • Offre Fondateur Tout Inclus</span>
               </div>
 
               <h2 className="text-3xl sm:text-4xl font-black font-serif">
                 Démarrez gratuitement pendant 7 jours
               </h2>
 
+              <div className="inline-flex flex-col sm:flex-row items-baseline justify-center gap-2 bg-white/5 border border-white/10 px-8 py-5 rounded-3xl">
+                <span className="text-4xl sm:text-5xl font-black text-[#E5B85C] font-mono">
+                  5 000 FCFA
+                </span>
+                <span className="text-sm font-semibold text-stone-300">
+                  / mois après votre essai gratuit
+                </span>
+              </div>
+
               <p className="text-stone-300 text-sm max-w-xl mx-auto leading-relaxed">
-                Testez votre espace complet, créez votre grille tarifaire et recevez vos premières demandes clients sans frais. Prolongez ensuite à votre rythme par Mobile Money (MTN, Moov, Celtiis).
+                Un seul tarif transparent avec <strong>100% des fonctionnalités débloquées</strong> : créez votre espace, fixez vos tarifs d&apos;importation, gérez vos ventes groupées et suivez vos colis. Renouvellement simple par Mobile Money (MTN, Moov, Celtiis).
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-stone-200 pt-2">
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Espace 100% isolé à votre nom</span>
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Gestion complète de vos tarifs</span>
-                <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Aucune commission sur vos commandes</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto text-left text-xs font-semibold text-stone-200 pt-2">
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Espace 100% isolé à votre nom</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Grille tarifaire &amp; taux de change libres</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Ventes groupées &amp; tickets illimités</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Suivi colis &amp; alertes Telegram / WhatsApp</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> 0% de commission sur vos commandes</span>
+                <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Chine, France, Turquie, USA, Dubaï</span>
               </div>
 
               <div className="pt-4">
@@ -341,7 +353,7 @@ export default function Home() {
                   className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#D49A35] to-[#B47B1D] hover:from-[#E5B85C] hover:to-[#C58A1E] text-[#161211] font-black px-8 py-4 rounded-full text-sm sm:text-base shadow-lg transition-all hover:scale-102"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>Créer mon espace KargoSpace maintenant</span>
+                  <span>Essayer 7 jours gratuitement</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
